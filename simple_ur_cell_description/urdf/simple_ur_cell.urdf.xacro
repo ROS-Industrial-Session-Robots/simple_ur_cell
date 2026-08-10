@@ -1,0 +1,37 @@
+<?xml version="1.0"?>
+<robot name="simple_ur_cell" xmlns:xacro="http://ros.org/wiki/xacro">
+  <xacro:include filename="$(find simple_ur_cell_description)/urdf/simple_ur_cell_macro.xacro"/>
+
+  <xacro:arg name="ur_type" default="ur5e"/>
+  <xacro:arg name="tf_prefix" default=""/>
+  <xacro:arg name="gripper_type" default="egp64"/>
+  <xacro:arg name="gripper_rotation" default="0.0"/>
+  <xacro:arg
+    name="joint_limits_parameters_file"
+    default="$(find ur_description)/config/$(arg ur_type)/joint_limits.yaml"/>
+  <xacro:arg
+    name="kinematics_parameters_file"
+    default="$(find ur_description)/config/$(arg ur_type)/default_kinematics.yaml"/>
+  <xacro:arg
+    name="physical_parameters_file"
+    default="$(find ur_description)/config/$(arg ur_type)/physical_parameters.yaml"/>
+  <xacro:arg
+    name="visual_parameters_file"
+    default="$(find ur_description)/config/$(arg ur_type)/visual_parameters.yaml"/>
+
+  <link name="world"/>
+
+  <xacro:simple_ur_cell
+    parent="world"
+    ur_type="$(arg ur_type)"
+    tf_prefix="$(arg tf_prefix)"
+    gripper_type="$(arg gripper_type)"
+    gripper_rotation="$(arg gripper_rotation)"
+    joint_limits_parameters_file="$(arg joint_limits_parameters_file)"
+    kinematics_parameters_file="$(arg kinematics_parameters_file)"
+    physical_parameters_file="$(arg physical_parameters_file)"
+    visual_parameters_file="$(arg visual_parameters_file)">
+    <!-- The original cell places the tabletop at approximately 0.84 m. -->
+    <origin xyz="0 0 0.84" rpy="0 0 0"/>
+  </xacro:simple_ur_cell>
+</robot>
