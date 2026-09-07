@@ -1,0 +1,9 @@
+repositories:
+  example_table_description:
+    type: git
+    url: git@github.com:ISW-IPA-Collaboration/example_table_description.git
+    version: main
+  schunk_gripper_description:
+    type: git
+    url: git@github.com:ISW-IPA-Collaboration/schunk_gripper_description.git
+    version: main
