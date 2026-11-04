@@ -1,0 +1,17 @@
+# Procedural plastic fruit materials for Gazebo Harmonic (ogre2)
+newmtl orange_peel
+Ka 0.4320 0.1935 0.0180
+Kd 0.9600 0.4300 0.0400
+Ks 0.3500 0.3500 0.3500
+Ns 50.0
+d 1.0
+illum 2
+
+newmtl calyx_green
+Ka 0.0810 0.2250 0.0630
+Kd 0.1800 0.5000 0.1400
+Ks 0.1500 0.1500 0.1500
+Ns 25.0
+d 1.0
+illum 2
+

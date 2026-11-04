@@ -1,0 +1,72 @@
+<?xml version="1.0"?>
+<sdf version="1.9">
+  <model name="fruit_lemon">
+    <static>false</static>
+    <link name="link">
+      <inertial>
+        <pose>0 0 0 0 0 0</pose>
+        <mass>0.075</mass>
+        <inertia>
+          <ixx>0.000024</ixx>
+          <ixy>0.0</ixy>
+          <ixz>0.0</ixz>
+          <iyy>0.000048</iyy>
+          <iyz>0.0</iyz>
+          <izz>0.000048</izz>
+        </inertia>
+      </inertial>
+      <velocity_decay>
+        <linear>0.05</linear>
+        <angular>0.32</angular>
+      </velocity_decay>
+      <visual name="visual">
+        <geometry>
+          <mesh>
+            <uri>model://fruit_lemon/meshes/lemon.obj</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <collision name="ellipsoid_collision">
+        <geometry>
+          <ellipsoid>
+            <radii>0.042 0.027 0.027</radii>
+          </ellipsoid>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>1.25</mu>
+              <mu2>1.25</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+      <collision name="belly_stabilizer">
+        <pose>0 0 -0.017 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.036 0.026 0.020</size>
+          </box>
+        </geometry>
+        <surface>
+          <friction>
+            <ode>
+              <mu>1.4</mu>
+              <mu2>1.4</mu2>
+            </ode>
+          </friction>
+        </surface>
+      </collision>
+    </link>
+    <plugin
+      filename="gz-sim-pose-publisher-system"
+      name="gz::sim::systems::PosePublisher">
+      <publish_link_pose>false</publish_link_pose>
+      <publish_collision_pose>false</publish_collision_pose>
+      <publish_visual_pose>false</publish_visual_pose>
+      <publish_nested_model_pose>true</publish_nested_model_pose>
+      <use_pose_vector_msg>false</use_pose_vector_msg>
+      <update_frequency>30</update_frequency>
+    </plugin>
+  </model>
+</sdf>

@@ -1,0 +1,21 @@
+# Verified tabletop spawn poses in 'world' frame (tabletop surface is at z = 0.840 m).
+# All 4 fruits lie simultaneously inside the 640x480 FOV of both camera_1 and camera_3
+# and within comfortable 0.37..0.51 m reach of the UR5e arm.
+world_name: "empty"
+place_tray:
+  name: "place_tray"
+  pose: [0.38, -0.36, 0.8405, 0.0, 0.0, 0.0]
+
+fruits:
+  - name: "fruit_apple"
+    model: "fruit_apple"
+    pose: [0.36, 0.16, 0.876, 0.0, 0.0, 0.25]
+  - name: "fruit_banana"
+    model: "fruit_banana"
+    pose: [0.44, 0.02, 0.861, 0.0, 0.0, 0.65]
+  - name: "fruit_orange"
+    model: "fruit_orange"
+    pose: [0.34, -0.14, 0.877, 0.0, 0.0, 0.0]
+  - name: "fruit_lemon"
+    model: "fruit_lemon"
+    pose: [0.48, -0.18, 0.869, 0.0, 0.0, -0.40]
