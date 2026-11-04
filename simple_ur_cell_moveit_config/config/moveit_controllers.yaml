@@ -10,6 +10,7 @@ moveit_controller_manager: moveit_simple_controller_manager/MoveItSimpleControll
 moveit_simple_controller_manager:
   controller_names:
     - scaled_joint_trajectory_controller
+    - egu50_gripper_controller
 
   scaled_joint_trajectory_controller:
     type: FollowJointTrajectory
@@ -22,3 +23,10 @@ moveit_simple_controller_manager:
       - wrist_1_joint
       - wrist_2_joint
       - wrist_3_joint
+
+  egu50_gripper_controller:
+    type: GripperCommand
+    action_ns: gripper_cmd
+    default: true
+    joints:
+      - egu50_joint

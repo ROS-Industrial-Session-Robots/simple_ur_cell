@@ -21,6 +21,7 @@ from rclpy.node import Node
 from rclpy.time import Time
 from std_msgs.msg import Bool, Empty, String
 from std_srvs.srv import Trigger
+from sensor_msgs.msg import JointState
 import tf2_ros
 
 
@@ -73,8 +74,8 @@ class VacuumGripperServer(Node):
 
         self.declare_parameter("world_frame", "world")
         self.declare_parameter("tf_prefix", "")
-        self.declare_parameter("tcp_frame", "white_vacuum_tool0")
-        self.declare_parameter("suction_distance_threshold", 0.065)
+        self.declare_parameter("tcp_frame", "egu50_tool0")
+        self.declare_parameter("suction_distance_threshold", 0.080)
         self.declare_parameter(
             "graspable_models",
             ["fruit_apple", "fruit_banana", "fruit_orange", "fruit_lemon"],
@@ -138,6 +139,9 @@ class VacuumGripperServer(Node):
         self.deactivate_srv = self.create_service(
             Trigger, "/pneumatic_gripper/deactivate", self._handle_deactivate
         )
+
+        # Monitor egu50_joint to automatically latch/detach when GripperActionController is commanded
+        self.create_subscription(JointState, "/joint_states", self._on_joint_states, 10)
 
         # 20 Hz suction contact & startup release loop
         self.timer = self.create_timer(0.05, self._on_timer)
@@ -240,6 +244,15 @@ class VacuumGripperServer(Node):
             response.message = "Vacuum deactivated."
         self.get_logger().info(response.message)
         return response
+
+    def _on_joint_states(self, msg: JointState) -> None:
+        for name, pos in zip(msg.name, msg.position):
+            if "egu50_joint" in name and not name.endswith("mimic"):
+                if pos > 0.02 and not self.vacuum_active:
+                    self._handle_activate(Trigger.Request(), Trigger.Response())
+                elif pos < 0.015 and self.vacuum_active:
+                    self._handle_deactivate(Trigger.Request(), Trigger.Response())
+                break
 
     def _on_timer(self) -> None:
         # Handle startup / post-deactivation detach pulses when vacuum is off

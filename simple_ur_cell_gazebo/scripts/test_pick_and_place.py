@@ -16,7 +16,7 @@ import time
 from typing import Dict, List, Optional, Tuple
 
 from builtin_interfaces.msg import Duration as MsgDuration
-from control_msgs.action import FollowJointTrajectory
+from control_msgs.action import FollowJointTrajectory, GripperCommand
 from geometry_msgs.msg import PoseStamped
 import numpy as np
 import rclpy
@@ -66,7 +66,7 @@ def _tf(xyz, rpy) -> np.ndarray:
 
 
 def fk_vacuum_tcp(q: np.ndarray) -> np.ndarray:
-    """Exact forward kinematics: world -> white_vacuum_tool0 for simple_ur_cell UR5e."""
+    """Exact forward kinematics: world -> egu50_tool0 (recessed 10 mm inside 10.5 cm fingers)."""
     t = _tf((0.0, 0.0, 0.84), (0.0, 0.0, 0.0))
     t = t @ _tf((0.0, 0.0, 0.0), (0.0, 0.0, math.pi))  # robot_mount
     t = t @ _tf((0.0, 0.0, 0.0), (0.0, 0.0, math.pi))  # base_link_inertia
@@ -77,8 +77,8 @@ def fk_vacuum_tcp(q: np.ndarray) -> np.ndarray:
     t = t @ _tf((0.0, -0.0997, 0.0), (math.pi / 2, 0.0, 0.0)) @ _tf((0, 0, 0), (0, 0, q[4]))
     t = t @ _tf((0.0, 0.0996, 0.0), (math.pi / 2, math.pi, math.pi)) @ _tf((0, 0, 0), (0, 0, q[5]))
     t = t @ _tf((0.0, 0.0, 0.0), (0.0, -math.pi / 2, -math.pi / 2))  # flange
-    t = t @ _tf((0.005, 0.0, 0.0), (0.0, math.pi / 2, 0.0))  # white_vacuum_link
-    t = t @ _tf((0.0, 0.0, 0.163), (0.0, 0.0, 0.0))  # white_vacuum_tool0
+    t = t @ _tf((0.005, 0.0, 0.0), (0.0, math.pi / 2, 0.0))  # egu50_base_link
+    t = t @ _tf((0.0, 0.0, 0.178), (0.0, 0.0, 0.0))  # egu50_tool0
     return t
 
 
@@ -174,6 +174,11 @@ class CellSimTester(Node):
             FollowJointTrajectory,
             "/scaled_joint_trajectory_controller/follow_joint_trajectory",
         )
+        self.gripper_cli = ActionClient(
+            self,
+            GripperCommand,
+            "/egu50_gripper_controller/gripper_cmd",
+        )
 
     def _on_js(self, msg: JointState) -> None:
         self.joint_state = msg
@@ -213,8 +218,9 @@ class CellSimTester(Node):
                 self.get_logger().error(f"FAIL: Missing RGB-D stream for /{cam}.")
                 ok = False
 
+        gripper_frame = "egu50_tool0"
         for frame in (
-            "white_vacuum_tool0",
+            gripper_frame,
             "camera_1_color_optical_frame",
             "camera_2_color_optical_frame",
             "camera_3_color_optical_frame",
@@ -224,9 +230,21 @@ class CellSimTester(Node):
                     "world", frame, Time(), timeout=Duration(seconds=0.5)
                 )
                 self.get_logger().info(f"PASS: TF world -> {frame} available.")
-            except tf2_ros.TransformException as exc:
-                self.get_logger().error(f"FAIL: TF world -> {frame}: {exc}")
-                ok = False
+            except tf2_ros.TransformException:
+                # Fallback to white_vacuum_tool0 if egu50 not loaded
+                if frame == gripper_frame:
+                    try:
+                        self.tf_buffer.lookup_transform(
+                            "world", "white_vacuum_tool0", Time(), timeout=Duration(seconds=0.5)
+                        )
+                        self.get_logger().info("PASS: TF world -> white_vacuum_tool0 available.")
+                        continue
+                    except tf2_ros.TransformException as exc2:
+                        self.get_logger().error(f"FAIL: TF world -> {frame}: {exc2}")
+                        ok = False
+                else:
+                    self.get_logger().error(f"FAIL: TF world -> {frame} unavailable.")
+                    ok = False
 
         if not self.activate_cli.wait_for_service(timeout_sec=2.0):
             self.get_logger().error("FAIL: /pneumatic_gripper/activate service unavailable.")
@@ -256,6 +274,20 @@ class CellSimTester(Node):
         fut = client.call_async(Trigger.Request())
         rclpy.spin_until_future_complete(self, fut, timeout_sec=5.0)
         return fut.result()
+
+    def command_gripper(self, position: float, max_effort: float = 100.0) -> bool:
+        if self.gripper_cli.wait_for_server(timeout_sec=1.5):
+            goal = GripperCommand.Goal()
+            goal.command.position = float(position)
+            goal.command.max_effort = float(max_effort)
+            send_fut = self.gripper_cli.send_goal_async(goal)
+            rclpy.spin_until_future_complete(self, send_fut, timeout_sec=3.0)
+            handle = send_fut.result()
+            if handle is not None and handle.accepted:
+                res_fut = handle.get_result_async()
+                rclpy.spin_until_future_complete(self, res_fut, timeout_sec=3.0)
+                return True
+        return False
 
     def send_waypoints(
         self, waypoints: List[Tuple[np.ndarray, float]]
@@ -288,33 +320,43 @@ class CellSimTester(Node):
             return False
 
         fp = self.fruit_poses[fruit_name].pose.position
-        top_z = fp.z + FRUIT_SURFACE_TOP_OFFSET_Z.get(fruit_name, 0.030)
+        # Grip around the fruit center with the 10.5 cm fingers
+        grasp_z = fp.z + 0.005
         tray_xy = (0.38, -0.36)
 
         q_home = np.array([0.0, -math.pi / 2, math.pi / 2, -math.pi / 2, -math.pi / 2, 0.0])
 
-        q_pre_pick = solve_topdown_ik((fp.x, fp.y, top_z + 0.12))
-        q_pick = solve_topdown_ik((fp.x, fp.y, top_z + 0.004), q_pre_pick)
-        q_lift = solve_topdown_ik((fp.x, fp.y, top_z + 0.15), q_pick)
+        q_pre_pick = solve_topdown_ik((fp.x, fp.y, grasp_z + 0.12))
+        q_pick = solve_topdown_ik((fp.x, fp.y, grasp_z), q_pre_pick)
+        q_lift = solve_topdown_ik((fp.x, fp.y, grasp_z + 0.15), q_pick)
         q_pre_place = solve_topdown_ik((tray_xy[0], tray_xy[1], 1.02))
         q_place = solve_topdown_ik((tray_xy[0], tray_xy[1], 0.93), q_pre_place)
+
+        self.get_logger().info("Opening EGU 50 parallel gripper fingers...")
+        self.command_gripper(0.0)  # Open (0.0 stroke)
 
         self.get_logger().info(f"Moving to pre-pick & pick pose for {fruit_name}...")
         if not self.send_waypoints([(q_pre_pick, 3.5), (q_pick, 5.5)]):
             return False
 
         self.spin_wait(0.3)
+        self.get_logger().info("Closing EGU 50 gripper jaws on fruit...")
+        self.command_gripper(0.045)  # Close fingers to clamp fruit
         res_act = self.call_trigger(self.activate_cli)
-        self.get_logger().info(f"Activate response: {res_act.message}")
-        self.spin_wait(0.3)
+        if res_act:
+            self.get_logger().info(f"Grasp status: {res_act.message}")
+        self.spin_wait(0.4)
 
         self.get_logger().info("Lifting fruit and moving above sorting tray...")
         if not self.send_waypoints([(q_lift, 2.0), (q_pre_place, 4.5), (q_place, 6.0)]):
             return False
 
         self.spin_wait(0.3)
+        self.get_logger().info("Opening EGU 50 gripper to release fruit into tray...")
+        self.command_gripper(0.0)  # Release
         res_deact = self.call_trigger(self.deactivate_cli)
-        self.get_logger().info(f"Deactivate response: {res_deact.message}")
+        if res_deact:
+            self.get_logger().info(f"Release status: {res_deact.message}")
         self.spin_wait(0.6)
 
         self.get_logger().info("Returning UR5e arm to unoccluded home pose...")

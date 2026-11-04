@@ -6,6 +6,7 @@
   <xacro:include filename="$(find schunk_gripper_description)/urdf/egp64_gripper_macro.xacro"/>
   <xacro:include filename="$(find simple_ur_cell_description)/urdf/materials.xacro"/>
   <xacro:include filename="$(find simple_ur_cell_description)/urdf/white_vacuum_gripper.xacro"/>
+  <xacro:include filename="$(find simple_ur_cell_description)/urdf/schunk_egu50_block_fingers.xacro"/>
   <xacro:include filename="$(find simple_ur_cell_description)/urdf/realsense_flange_adaptor_v2.xacro"/>
   <xacro:include filename="$(find simple_ur_cell_description)/urdf/realsense_camera.xacro"/>
   <xacro:include filename="$(find simple_ur_cell_description)/urdf/cell_camera_supports.xacro"/>
@@ -15,7 +16,7 @@
     *origin
     ur_type
     tf_prefix
-    gripper_type:='white_vacuum'
+    gripper_type:='egu50'
     gripper_rotation:=0.0
     enable_cameras:=true
     add_gazebo_rgbd:=true
@@ -151,12 +152,12 @@
     </xacro:if>
 
     <xacro:if value="${gripper_type == 'egu50'}">
-      <joint name="${tf_prefix}schunk_egu50_mount_joint" type="fixed">
-        <parent link="${tf_prefix}gripper_mount"/>
-        <child link="${tf_prefix}egu50_base_link"/>
+      <xacro:schunk-egu50-block-fingers
+        parent_link="${tf_prefix}gripper_mount"
+        prefix="${tf_prefix}"
+        use_mimic="true">
         <origin xyz="0.005 0 0" rpy="0 ${pi/2} 0"/>
-      </joint>
-      <xacro:egu-50-jaws prefix="${tf_prefix}egu50_" use_mimic="true"/>
+      </xacro:schunk-egu50-block-fingers>
     </xacro:if>
   </xacro:macro>
 </robot>

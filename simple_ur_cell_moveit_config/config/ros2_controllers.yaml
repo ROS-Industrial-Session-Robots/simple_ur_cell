@@ -6,6 +6,9 @@ controller_manager:
     scaled_joint_trajectory_controller:
       type: joint_trajectory_controller/JointTrajectoryController
 
+    egu50_gripper_controller:
+      type: position_controllers/GripperActionController
+
     joint_state_broadcaster:
       type: joint_state_broadcaster/JointStateBroadcaster
 
@@ -23,3 +26,7 @@ scaled_joint_trajectory_controller:
     state_interfaces:
       - position
       - velocity
+
+egu50_gripper_controller:
+  ros__parameters:
+    joint: egu50_joint

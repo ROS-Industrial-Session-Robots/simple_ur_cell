@@ -20,6 +20,7 @@ def generate_launch_description() -> LaunchDescription:
     mock_sensor_commands = LaunchConfiguration("mock_sensor_commands")
     headless_mode = LaunchConfiguration("headless_mode")
     kinematics_parameters_file = LaunchConfiguration("kinematics_parameters_file")
+    gripper_type = LaunchConfiguration("gripper_type")
 
     robot_description_content = Command(
         [
@@ -46,6 +47,8 @@ def generate_launch_description() -> LaunchDescription:
             mock_sensor_commands,
             " headless_mode:=",
             headless_mode,
+            " gripper_type:=",
+            gripper_type,
             " add_gazebo_rgbd:=false",
         ]
     )
@@ -68,6 +71,7 @@ def generate_launch_description() -> LaunchDescription:
         DeclareLaunchArgument("use_mock_hardware", default_value="false"),
         DeclareLaunchArgument("mock_sensor_commands", default_value="false"),
         DeclareLaunchArgument("headless_mode", default_value="false"),
+        DeclareLaunchArgument("gripper_type", default_value="egu50"),
     ]
 
     return LaunchDescription(

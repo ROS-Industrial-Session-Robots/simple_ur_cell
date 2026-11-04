@@ -1,19 +1,19 @@
-# Simple UR Cell (Vision & Vacuum Pick-and-Place Simulation)
+# Simple UR Cell (Vision & Pick-and-Place Simulation)
 
 A modular ROS 2 Jazzy workcell model and **Gazebo Harmonic** (`gz-sim` 8) simulation featuring:
 - A Universal Robots **UR5e** manipulator mounted on `example_table` (`z = 0.84 m`).
-- The **pneumatic vacuum gripper** (`white_vacuum`, TCP frame `white_vacuum_tool0` at `0.163 m`) and 5 mm wrist flange adaptor ported from `embodied_ai_cell` (with legacy Schunk `egp64` and `egu50` finger grippers still selectable via `gripper_type`).
+- The **Schunk EGU 50 parallel electric gripper** with custom **10.5 cm rectangular block fingers** (40 mm width × 15 mm thickness × 105 mm height, TCP frame `egu50_tool0` at `0.178 m` from the gripper base) mounted via the 5 mm wrist flange adaptor (with `white_vacuum` and `egp64` still selectable via `gripper_type`).
 - **Three Intel RealSense D435i RGB-D cameras** (`camera_1` side/angled, `camera_2` wrist-mounted, `camera_3` overhead) plus aluminum gantry/support structures from `embodied_ai_cell`.
 - **Plastic fruit proxies** (`fruit_apple`, `fruit_banana`, `fruit_orange`, `fruit_lemon`) with multi-material 3D meshes and a static sorting tray (`place_tray`) for vision-guided pick-and-place testing (e.g., SAM3 segmentation + Tesseract/MoveIt motion planning).
-- Dynamic Gazebo vacuum grasping bridged to the real cell's `std_srvs/srv/Trigger` services (`/pneumatic_gripper/activate` and `/pneumatic_gripper/deactivate`).
+- Parallel gripper control via **`position_controllers/GripperActionController`** (`/egu50_gripper_controller/gripper_cmd`) and backwards-compatible Trigger services (`/pneumatic_gripper/activate` and `/pneumatic_gripper/deactivate`).
 
 ## Packages
 
 | Package | Purpose |
 | --- | --- |
-| `simple_ur_cell_description` | Xacro robot/cell description, vacuum gripper & multi-camera macros, meshes, and RViz view launch file. |
-| `simple_ur_cell_moveit_config` | MoveIt 2 SRDF, kinematics, joint limits, and controller configuration for the UR5e + `white_vacuum` + 3-camera cell. |
-| `simple_ur_cell_gazebo` | Gazebo Harmonic world, `gz_ros2_control` URDF wrapper, `ros_gz_bridge` multi-camera/grasp configs, 3D fruit SDF models, vacuum gripper Trigger server, and smoke/pick-and-place test scripts. |
+| `simple_ur_cell_description` | Xacro robot/cell description, Schunk EGU 50 block fingers macro, multi-camera macros, meshes, and RViz view launch file. |
+| `simple_ur_cell_moveit_config` | MoveIt 2 SRDF, kinematics, joint limits, and controller configuration for the UR5e + `egu50` + 3-camera cell. |
+| `simple_ur_cell_gazebo` | Gazebo Harmonic world, `gz_ros2_control` URDF wrapper, `ros_gz_bridge` multi-camera/grasp configs, 3D fruit SDF models, gripper action controller, and smoke/pick-and-place test scripts. |
 
 ---
 
@@ -59,10 +59,14 @@ Key launch arguments for `start_cell_gazebo.launch.py`:
 ### 3. Simulated ROS 2 Interfaces (Sim-to-Real Parity)
 
 - **Arm Trajectory Action**: `/scaled_joint_trajectory_controller/follow_joint_trajectory` (`control_msgs/action/FollowJointTrajectory`)
-- **Pneumatic Vacuum Gripper Services**:
+- **Schunk EGU 50 Gripper Action**: `/egu50_gripper_controller/gripper_cmd` (`control_msgs/action/GripperCommand`, stroke 0.0 to 0.051 m)
+- **Gripper Trigger Services (Backwards Compatible)**:
   ```bash
-  ros2 service call /pneumatic_gripper/activate std_srvs/srv/Trigger "{}"
+  # Open fingers (0.0 stroke) / release
   ros2 service call /pneumatic_gripper/deactivate std_srvs/srv/Trigger "{}"
+
+  # Close fingers (0.045 clamp) / grasp
+  ros2 service call /pneumatic_gripper/activate std_srvs/srv/Trigger "{}"
   ```
 - **Vacuum Status Topics**: `/pneumatic_gripper/active` (`std_msgs/msg/Bool`), `/pneumatic_gripper/grasped_object` (`std_msgs/msg/String`)
 - **RealSense D435i RGB-D Camera Topics** (for `N` in `1`, `2`, `3`):

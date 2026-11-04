@@ -4,7 +4,7 @@
 
   <xacro:arg name="ur_type" default="ur5e"/>
   <xacro:arg name="tf_prefix" default=""/>
-  <xacro:arg name="gripper_type" default="white_vacuum"/>
+  <xacro:arg name="gripper_type" default="egu50"/>
   <xacro:arg name="gripper_rotation" default="0.0"/>
   <xacro:arg name="enable_cameras" default="true"/>
   <xacro:arg name="add_gazebo_rgbd" default="true"/>

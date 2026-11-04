@@ -6,7 +6,7 @@
   <xacro:arg name="name" default="ur"/>
   <xacro:arg name="ur_type" default="ur5e"/>
   <xacro:arg name="tf_prefix" default=""/>
-  <xacro:arg name="gripper_type" default="white_vacuum"/>
+  <xacro:arg name="gripper_type" default="egu50"/>
   <xacro:arg name="gripper_rotation" default="0.0"/>
   <xacro:arg name="enable_cameras" default="true"/>
   <xacro:arg name="add_gazebo_rgbd" default="true"/>
@@ -73,6 +73,22 @@
       tf_prefix="$(arg tf_prefix)"
       transmission_hw_interface="$(arg transmission_hw_interface)"
     />
+
+    <!-- EGU 50 parallel electric gripper ros2_control interface for Gazebo Harmonic -->
+    <xacro:if value="${'$(arg gripper_type)' == 'egu50'}">
+      <ros2_control name="$(arg tf_prefix)egu50_gripper" type="system">
+        <hardware>
+          <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+        </hardware>
+        <joint name="$(arg tf_prefix)egu50_joint">
+          <command_interface name="position"/>
+          <state_interface name="position">
+            <param name="initial_value">0.0</param>
+          </state_interface>
+          <state_interface name="velocity"/>
+        </joint>
+      </ros2_control>
+    </xacro:if>
   </xacro:if>
 
   <!-- Real / mock UR hardware interface for seamless sim-to-real parity -->
@@ -103,48 +119,53 @@
         </ros>
       </plugin>
 
-      <!-- Dynamic vacuum suction joints for each graspable plastic fruit -->
-      <xacro:if value="${'$(arg gripper_type)' == 'white_vacuum'}">
-        <plugin filename="gz-sim-detachable-joint-system" name="gz::sim::systems::DetachableJoint">
-          <parent_link>$(arg tf_prefix)white_vacuum_link</parent_link>
-          <child_model>fruit_apple</child_model>
-          <child_link>link</child_link>
-          <attach_topic>/vacuum_gripper/fruit_apple/attach</attach_topic>
-          <detach_topic>/vacuum_gripper/fruit_apple/detach</detach_topic>
-          <output_topic>/vacuum_gripper/fruit_apple/state</output_topic>
-          <suppress_child_warning>true</suppress_child_warning>
-        </plugin>
-
-        <plugin filename="gz-sim-detachable-joint-system" name="gz::sim::systems::DetachableJoint">
-          <parent_link>$(arg tf_prefix)white_vacuum_link</parent_link>
-          <child_model>fruit_banana</child_model>
-          <child_link>link</child_link>
-          <attach_topic>/vacuum_gripper/fruit_banana/attach</attach_topic>
-          <detach_topic>/vacuum_gripper/fruit_banana/detach</detach_topic>
-          <output_topic>/vacuum_gripper/fruit_banana/state</output_topic>
-          <suppress_child_warning>true</suppress_child_warning>
-        </plugin>
-
-        <plugin filename="gz-sim-detachable-joint-system" name="gz::sim::systems::DetachableJoint">
-          <parent_link>$(arg tf_prefix)white_vacuum_link</parent_link>
-          <child_model>fruit_orange</child_model>
-          <child_link>link</child_link>
-          <attach_topic>/vacuum_gripper/fruit_orange/attach</attach_topic>
-          <detach_topic>/vacuum_gripper/fruit_orange/detach</detach_topic>
-          <output_topic>/vacuum_gripper/fruit_orange/state</output_topic>
-          <suppress_child_warning>true</suppress_child_warning>
-        </plugin>
-
-        <plugin filename="gz-sim-detachable-joint-system" name="gz::sim::systems::DetachableJoint">
-          <parent_link>$(arg tf_prefix)white_vacuum_link</parent_link>
-          <child_model>fruit_lemon</child_model>
-          <child_link>link</child_link>
-          <attach_topic>/vacuum_gripper/fruit_lemon/attach</attach_topic>
-          <detach_topic>/vacuum_gripper/fruit_lemon/detach</detach_topic>
-          <output_topic>/vacuum_gripper/fruit_lemon/state</output_topic>
-          <suppress_child_warning>true</suppress_child_warning>
-        </plugin>
+      <!-- Dynamic grasp assist latch for each graspable plastic fruit -->
+      <xacro:if value="${'$(arg gripper_type)' == 'egu50'}">
+        <xacro:property name="grasp_parent" value="$(arg tf_prefix)egu50_base_link"/>
       </xacro:if>
+      <xacro:unless value="${'$(arg gripper_type)' == 'egu50'}">
+        <xacro:property name="grasp_parent" value="$(arg tf_prefix)white_vacuum_link"/>
+      </xacro:unless>
+
+      <plugin filename="gz-sim-detachable-joint-system" name="gz::sim::systems::DetachableJoint">
+        <parent_link>${grasp_parent}</parent_link>
+        <child_model>fruit_apple</child_model>
+        <child_link>link</child_link>
+        <attach_topic>/vacuum_gripper/fruit_apple/attach</attach_topic>
+        <detach_topic>/vacuum_gripper/fruit_apple/detach</detach_topic>
+        <output_topic>/vacuum_gripper/fruit_apple/state</output_topic>
+        <suppress_child_warning>true</suppress_child_warning>
+      </plugin>
+
+      <plugin filename="gz-sim-detachable-joint-system" name="gz::sim::systems::DetachableJoint">
+        <parent_link>${grasp_parent}</parent_link>
+        <child_model>fruit_banana</child_model>
+        <child_link>link</child_link>
+        <attach_topic>/vacuum_gripper/fruit_banana/attach</attach_topic>
+        <detach_topic>/vacuum_gripper/fruit_banana/detach</detach_topic>
+        <output_topic>/vacuum_gripper/fruit_banana/state</output_topic>
+        <suppress_child_warning>true</suppress_child_warning>
+      </plugin>
+
+      <plugin filename="gz-sim-detachable-joint-system" name="gz::sim::systems::DetachableJoint">
+        <parent_link>${grasp_parent}</parent_link>
+        <child_model>fruit_orange</child_model>
+        <child_link>link</child_link>
+        <attach_topic>/vacuum_gripper/fruit_orange/attach</attach_topic>
+        <detach_topic>/vacuum_gripper/fruit_orange/detach</detach_topic>
+        <output_topic>/vacuum_gripper/fruit_orange/state</output_topic>
+        <suppress_child_warning>true</suppress_child_warning>
+      </plugin>
+
+      <plugin filename="gz-sim-detachable-joint-system" name="gz::sim::systems::DetachableJoint">
+        <parent_link>${grasp_parent}</parent_link>
+        <child_model>fruit_lemon</child_model>
+        <child_link>link</child_link>
+        <attach_topic>/vacuum_gripper/fruit_lemon/attach</attach_topic>
+        <detach_topic>/vacuum_gripper/fruit_lemon/detach</detach_topic>
+        <output_topic>/vacuum_gripper/fruit_lemon/state</output_topic>
+        <suppress_child_warning>true</suppress_child_warning>
+      </plugin>
     </gazebo>
   </xacro:if>
 </robot>

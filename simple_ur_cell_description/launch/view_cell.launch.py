@@ -60,7 +60,7 @@ def generate_launch_description():
         ),
         DeclareLaunchArgument(
             "gripper_type",
-            default_value="white_vacuum",
+            default_value="egu50",
             choices=["white_vacuum", "egu50", "egp64"],
             description="End-effector mounted on the robot flange.",
         ),

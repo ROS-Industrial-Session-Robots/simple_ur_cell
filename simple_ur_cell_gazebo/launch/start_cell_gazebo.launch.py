@@ -172,7 +172,7 @@ def _launch_setup(context, *_args, **_kwargs):
         output="screen",
     )
 
-    # Pneumatic vacuum gripper Trigger service node (/pneumatic_gripper/activate & /deactivate)
+    # Pneumatic vacuum / parallel gripper Trigger service node
     vacuum_gripper_node = Node(
         package="simple_ur_cell_gazebo",
         executable="vacuum_gripper_server.py",
@@ -182,9 +182,23 @@ def _launch_setup(context, *_args, **_kwargs):
                 "use_sim_time": True,
                 "world_frame": "world",
                 "tf_prefix": tf_prefix,
-                "tcp_frame": "white_vacuum_tool0",
-                "suction_distance_threshold": suction_distance_threshold,
+                "tcp_frame": "egu50_tool0",
+                "suction_distance_threshold": 0.075,
             }
+        ],
+        output="screen",
+    )
+
+    # Spawn egu50_gripper_controller for parallel finger action commands
+    egu50_gripper_spawner = Node(
+        package="controller_manager",
+        executable="spawner",
+        arguments=[
+            "egu50_gripper_controller",
+            "--controller-manager",
+            "/controller_manager",
+            "--controller-manager-timeout",
+            "30",
         ],
         output="screen",
     )
@@ -227,6 +241,7 @@ def _launch_setup(context, *_args, **_kwargs):
         gz_primary_bridge,
         gz_depth_info_bridge,
         vacuum_gripper_node,
+        egu50_gripper_spawner,
         fruit_spawner,
         moveit_group,
     ]
