@@ -2,10 +2,10 @@
 <robot xmlns:xacro="http://ros.org/wiki/xacro">
   <!--
     Schunk EGU 50 parallel electric gripper with custom 10.5 cm rectangular block fingers.
-    - Base link: official Schunk EGU 50 housing mesh.
-    - Custom fingers: 40 mm (width) x 15 mm (thickness) x 105 mm (height) basic blocks.
-    - Stroke: 0.0 m (fully open, 125.6 mm fingertip gap) to 0.051 m (fully closed, 23.6 mm gap).
-    - TCP (egu50_tool0 / egu50_tcp): Z = 0.178 m from egu50_base_link
+    - Base link - official Schunk EGU 50 housing mesh.
+    - Custom fingers - 40 mm (width) x 15 mm (thickness) x 105 mm (height) basic blocks.
+    - Stroke - 0.0 m (fully open, 125.6 mm fingertip gap) to 0.051 m (fully closed, 23.6 mm gap).
+    - TCP (egu50_tool0 / egu50_tcp) - Z = 0.178 m from egu50_base_link
       (10 mm recessed inside the 105 mm fingertips for centered object gripping).
   -->
   <xacro:macro name="schunk-egu50-block-fingers" params="parent_link *origin prefix:='' use_mimic:=true">
@@ -38,7 +38,7 @@
       </collision>
     </link>
 
-    <!-- Right Jaw: Carrier + 10.5 cm (0.105 m) block finger -->
+    <!-- Right Jaw - Carrier + 10.5 cm (0.105 m) block finger -->
     <link name="${prefix}egu50_jaw_right">
       <inertial>
         <origin xyz="0.0748 0.0525 0.01258" rpy="0 0 0"/>
@@ -61,7 +61,7 @@
           <box size="0.0723 0.0209 0.015"/>
         </geometry>
       </collision>
-      <!-- Custom 10.5 cm block finger: 15 mm thickness (X_j), 105 mm height (Y_j), 40 mm width (Z_j) -->
+      <!-- Custom 10.5 cm block finger - 15 mm thickness (X_j), 105 mm height (Y_j), 40 mm width (Z_j) -->
       <visual>
         <origin xyz="0.0748 0.0525 0.01258" rpy="0 0 0"/>
         <geometry>
@@ -88,7 +88,7 @@
       <dynamics damping="10.0" friction="1.0"/>
     </joint>
 
-    <!-- Left Jaw: Carrier + 10.5 cm (0.105 m) block finger -->
+    <!-- Left Jaw - Carrier + 10.5 cm (0.105 m) block finger -->
     <link name="${prefix}egu50_jaw_left">
       <inertial>
         <origin xyz="-0.0658 0.0525 0.01258" rpy="0 0 0"/>
@@ -111,7 +111,7 @@
           <box size="0.0723 0.0209 0.015"/>
         </geometry>
       </collision>
-      <!-- Custom 10.5 cm block finger: 15 mm thickness (X_j), 105 mm height (Y_j), 40 mm width (Z_j) -->
+      <!-- Custom 10.5 cm block finger - 15 mm thickness (X_j), 105 mm height (Y_j), 40 mm width (Z_j) -->
       <visual>
         <origin xyz="-0.0658 0.0525 0.01258" rpy="0 0 0"/>
         <geometry>

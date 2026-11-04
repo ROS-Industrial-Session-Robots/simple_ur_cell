@@ -10,6 +10,7 @@ Brings up:
 """
 
 import os
+import socket
 
 from ament_index_python.packages import PackageNotFoundError, get_package_share_directory
 from launch import LaunchDescription
@@ -26,6 +27,15 @@ from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node, SetParameter
 from launch_ros.substitutions import FindPackageShare
+
+
+def _is_port_in_use(port: int = 7447) -> bool:
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+            s.settimeout(0.2)
+            return s.connect_ex(("127.0.0.1", port)) == 0
+    except OSError:
+        return False
 
 
 def _build_gz_resource_path() -> str:
@@ -235,7 +245,18 @@ def _launch_setup(context, *_args, **_kwargs):
         condition=IfCondition(launch_moveit),
     )
 
-    return [
+    extra_actions = []
+    if os.environ.get("RMW_IMPLEMENTATION") == "rmw_zenoh_cpp":
+        os.environ.setdefault("ZENOH_ROUTER_CHECK_ATTEMPTS", "10")
+        if not _is_port_in_use(7447):
+            extra_actions.append(
+                ExecuteProcess(
+                    cmd=["ros2", "run", "rmw_zenoh_cpp", "rmw_zenohd"],
+                    output="screen",
+                )
+            )
+
+    return extra_actions + [
         set_gz_resource_env,
         ur_sim_launch,
         gz_primary_bridge,

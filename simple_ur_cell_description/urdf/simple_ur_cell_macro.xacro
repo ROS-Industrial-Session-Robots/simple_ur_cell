@@ -71,7 +71,7 @@
         <origin xyz="0 0 0" rpy="0 0 ${-pi/4}"/>
       </xacro:realsense-flange-adaptor-v2>
 
-      <!-- Camera 1: Side/angled workspace camera -->
+      <!-- Camera 1 - Side/angled workspace camera -->
       <xacro:realsense-camera
         parent_link="${tf_prefix}base_link"
         name="${tf_prefix}camera_1"
@@ -79,7 +79,7 @@
         <origin xyz="-0.165270 0.937197 0.662837" rpy="-0.037574955255 0.456429098962 -1.557218006543"/>
       </xacro:realsense-camera>
 
-      <!-- Camera 2: Wrist-mounted flange camera + USB cable plug -->
+      <!-- Camera 2 - Wrist-mounted flange camera + USB cable plug -->
       <xacro:realsense-camera
         parent_link="${tf_prefix}flange"
         name="${tf_prefix}camera_2"
@@ -114,7 +114,7 @@
         <origin xyz="-0.0052 -0.037 0.012" rpy="0 0 0"/>
       </joint>
 
-      <!-- Camera 3: Overhead global workspace camera -->
+      <!-- Camera 3 - Overhead global workspace camera -->
       <xacro:realsense-camera
         parent_link="${tf_prefix}base_link"
         name="${tf_prefix}camera_3"
