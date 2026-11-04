@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+  <xacro:macro name="realsense-flange-adaptor-v2" params="parent_link prefix:='' *origin">
+    <link name="${prefix}realsense_flange_adaptor_v2_link">
+      <inertial>
+        <origin xyz="0 0.015 0.0025" rpy="0 0 0"/>
+        <mass value="0.045"/>
+        <inertia ixx="0.00003" ixy="0.0" ixz="0.0" iyy="0.00002" iyz="0.0" izz="0.00004"/>
+      </inertial>
+
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="package://simple_ur_cell_description/meshes/realsense_holders/flange_adaptor_realsense_ur5e_v2.STL" scale="0.001 0.001 0.001"/>
+        </geometry>
+        <material name="black"/>
+      </visual>
+
+      <collision>
+        <origin xyz="0 0 0.0025" rpy="0 0 0"/>
+        <geometry>
+          <cylinder radius="0.0315" length="0.005"/>
+        </geometry>
+      </collision>
+    </link>
+
+    <joint name="${prefix}realsense_flange_adaptor_v2_joint" type="fixed">
+      <parent link="${parent_link}"/>
+      <child link="${prefix}realsense_flange_adaptor_v2_link"/>
+      <xacro:insert_block name="origin"/>
+    </joint>
+  </xacro:macro>
+</robot>

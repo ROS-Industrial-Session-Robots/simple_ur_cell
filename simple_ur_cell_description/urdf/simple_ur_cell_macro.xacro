@@ -5,14 +5,20 @@
   <xacro:include filename="$(find schunk_gripper_description)/urdf/egu_50_gripper_jaws_macro.xacro"/>
   <xacro:include filename="$(find schunk_gripper_description)/urdf/egp64_gripper_macro.xacro"/>
   <xacro:include filename="$(find simple_ur_cell_description)/urdf/materials.xacro"/>
+  <xacro:include filename="$(find simple_ur_cell_description)/urdf/white_vacuum_gripper.xacro"/>
+  <xacro:include filename="$(find simple_ur_cell_description)/urdf/realsense_flange_adaptor_v2.xacro"/>
+  <xacro:include filename="$(find simple_ur_cell_description)/urdf/realsense_camera.xacro"/>
+  <xacro:include filename="$(find simple_ur_cell_description)/urdf/cell_camera_supports.xacro"/>
 
   <xacro:macro name="simple_ur_cell" params="
     parent
     *origin
     ur_type
     tf_prefix
-    gripper_type:='egp64'
+    gripper_type:='white_vacuum'
     gripper_rotation:=0.0
+    enable_cameras:=true
+    add_gazebo_rgbd:=true
     joint_limits_parameters_file
     kinematics_parameters_file
     physical_parameters_file
@@ -50,7 +56,75 @@
       <origin xyz="0 0 0" rpy="0 0 0"/>
     </xacro:ur_robot>
 
-    <!-- Rotate around the flange Z axis before applying the model alignment. -->
+    <!-- ISO flange frame (+Z pointing out along the tool axis) -->
+    <link name="${tf_prefix}iso_flange"/>
+    <joint name="${tf_prefix}flange-iso_flange" type="fixed">
+      <parent link="${tf_prefix}flange"/>
+      <child link="${tf_prefix}iso_flange"/>
+      <origin xyz="0 0 0" rpy="${pi/2} 0 ${pi/2}"/>
+    </joint>
+
+    <!-- RealSense D435i multi-camera setup & structural supports from embodied_ai_cell -->
+    <xacro:if value="${enable_cameras}">
+      <xacro:realsense-flange-adaptor-v2 parent_link="${tf_prefix}iso_flange" prefix="${tf_prefix}">
+        <origin xyz="0 0 0" rpy="0 0 ${-pi/4}"/>
+      </xacro:realsense-flange-adaptor-v2>
+
+      <!-- Camera 1: Side/angled workspace camera -->
+      <xacro:realsense-camera
+        parent_link="${tf_prefix}base_link"
+        name="${tf_prefix}camera_1"
+        add_gazebo_rgbd="${add_gazebo_rgbd}">
+        <origin xyz="-0.165270 0.937197 0.662837" rpy="-0.037574955255 0.456429098962 -1.557218006543"/>
+      </xacro:realsense-camera>
+
+      <!-- Camera 2: Wrist-mounted flange camera + USB cable plug -->
+      <xacro:realsense-camera
+        parent_link="${tf_prefix}flange"
+        name="${tf_prefix}camera_2"
+        add_gazebo_rgbd="${add_gazebo_rgbd}">
+        <origin xyz="0.012 0.033 0.036" rpy="-0.786 -0.010 -0.001"/>
+      </xacro:realsense-camera>
+
+      <link name="${tf_prefix}camera_2_usb_plug">
+        <inertial>
+          <origin xyz="0 -0.022 0" rpy="0 0 0"/>
+          <mass value="0.015"/>
+          <inertia ixx="0.000005" ixy="0.0" ixz="0.0" iyy="0.000005" iyz="0.0" izz="0.000005"/>
+        </inertial>
+        <visual>
+          <origin xyz="0 -0.022425 0" rpy="0 0 ${pi/2}"/>
+          <geometry>
+            <mesh filename="package://realsense2_description/meshes/plug.stl"/>
+          </geometry>
+          <material name="black"/>
+        </visual>
+        <collision>
+          <origin xyz="0 -0.022425 0" rpy="0 0 ${pi/2}"/>
+          <geometry>
+            <mesh filename="package://realsense2_description/meshes/plug_collision.stl"/>
+          </geometry>
+        </collision>
+      </link>
+
+      <joint name="${tf_prefix}camera_2_usb_plug_joint" type="fixed">
+        <parent link="${tf_prefix}camera_2_bottom_screw_frame"/>
+        <child link="${tf_prefix}camera_2_usb_plug"/>
+        <origin xyz="-0.0052 -0.037 0.012" rpy="0 0 0"/>
+      </joint>
+
+      <!-- Camera 3: Overhead global workspace camera -->
+      <xacro:realsense-camera
+        parent_link="${tf_prefix}base_link"
+        name="${tf_prefix}camera_3"
+        add_gazebo_rgbd="${add_gazebo_rgbd}">
+        <origin xyz="-0.552196 -0.319161 1.103324" rpy="-0.013873041595 1.006600131495 1.398880968002"/>
+      </xacro:realsense-camera>
+
+      <xacro:cell_camera_supports base_link="${tf_prefix}base_link" prefix="${tf_prefix}"/>
+    </xacro:if>
+
+    <!-- Rotate around the flange X (tool) axis before applying the model alignment. -->
     <link name="${tf_prefix}gripper_mount"/>
     <joint name="${tf_prefix}gripper_mount_joint" type="fixed">
       <parent link="${tf_prefix}flange"/>
@@ -58,12 +132,21 @@
       <origin xyz="0 0 0" rpy="${gripper_rotation} 0 0"/>
     </joint>
 
-    <!-- Apply the fixed model alignment after the user-controlled rotation. -->
+    <!-- Vacuum gripper from embodied_ai_cell mounted directly after the 5 mm flange adaptor -->
+    <xacro:if value="${gripper_type == 'white_vacuum'}">
+      <xacro:white_vacuum_gripper
+        parent_link="${tf_prefix}gripper_mount"
+        prefix="${tf_prefix}">
+        <origin xyz="0.005 0 0" rpy="0 ${pi/2} 0"/>
+      </xacro:white_vacuum_gripper>
+    </xacro:if>
+
+    <!-- Legacy Schunk finger grippers remain selectable via gripper_type -->
     <xacro:if value="${gripper_type == 'egp64'}">
       <xacro:schunk-egp64-with-fingers
         parent_link="${tf_prefix}gripper_mount"
         prefix="${tf_prefix}">
-        <origin xyz="0 0 0" rpy="0 ${pi/2} 0"/>
+        <origin xyz="0.005 0 0" rpy="0 ${pi/2} 0"/>
       </xacro:schunk-egp64-with-fingers>
     </xacro:if>
 
@@ -71,7 +154,7 @@
       <joint name="${tf_prefix}schunk_egu50_mount_joint" type="fixed">
         <parent link="${tf_prefix}gripper_mount"/>
         <child link="${tf_prefix}egu50_base_link"/>
-        <origin xyz="0 0 0" rpy="0 ${pi/2} 0"/>
+        <origin xyz="0.005 0 0" rpy="0 ${pi/2} 0"/>
       </joint>
       <xacro:egu-50-jaws prefix="${tf_prefix}egu50_" use_mimic="true"/>
     </xacro:if>

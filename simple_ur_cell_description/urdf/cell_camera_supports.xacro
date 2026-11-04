@@ -1,0 +1,141 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+  <xacro:macro name="cell_camera_supports" params="base_link prefix:=''">
+    <!-- Lamp / Overhead Camera 3 Portal Support Posts & Crossbar -->
+    <link name="${prefix}lamp_support_post_1">
+      <inertial>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <mass value="2.5"/>
+        <inertia ixx="0.53" ixy="0.0" ixz="0.0" iyy="0.53" iyz="0.0" izz="0.005"/>
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.09 0.045 1.60"/>
+        </geometry>
+        <material name="alu_gray"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.09 0.045 1.60"/>
+        </geometry>
+      </collision>
+    </link>
+
+    <joint name="${prefix}base_to_lamp_support_post_1" type="fixed">
+      <parent link="${base_link}"/>
+      <child link="${prefix}lamp_support_post_1"/>
+      <origin xyz="-0.625 -0.386 0.80" rpy="0 0 0"/>
+    </joint>
+
+    <link name="${prefix}lamp_support_post_2">
+      <inertial>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <mass value="2.5"/>
+        <inertia ixx="0.53" ixy="0.0" ixz="0.0" iyy="0.53" iyz="0.0" izz="0.005"/>
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.09 0.045 1.60"/>
+        </geometry>
+        <material name="alu_gray"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.09 0.045 1.60"/>
+        </geometry>
+      </collision>
+    </link>
+
+    <joint name="${prefix}base_to_lamp_support_post_2" type="fixed">
+      <parent link="${base_link}"/>
+      <child link="${prefix}lamp_support_post_2"/>
+      <origin xyz="-0.624 1.015 0.80" rpy="0 0 0"/>
+    </joint>
+
+    <link name="${prefix}lamp_support_crossbar">
+      <inertial>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <mass value="2.0"/>
+        <inertia ixx="0.35" ixy="0.0" ixz="0.0" iyy="0.003" iyz="0.0" izz="0.35"/>
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.09 1.446 0.045"/>
+        </geometry>
+        <material name="alu_gray"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.09 1.446 0.045"/>
+        </geometry>
+      </collision>
+    </link>
+
+    <joint name="${prefix}lamp_support_post_1_to_crossbar" type="fixed">
+      <parent link="${prefix}lamp_support_post_1"/>
+      <child link="${prefix}lamp_support_crossbar"/>
+      <origin xyz="0.0005 0.7005 0.8225" rpy="0 0 0"/>
+    </joint>
+
+    <!-- Camera 1 Support Post & Arm -->
+    <link name="${prefix}camera_1_support_post">
+      <inertial>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <mass value="1.0"/>
+        <inertia ixx="0.04" ixy="0.0" ixz="0.0" iyy="0.04" iyz="0.0" izz="0.001"/>
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.045 0.045 0.69"/>
+        </geometry>
+        <material name="alu_gray"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.045 0.045 0.69"/>
+        </geometry>
+      </collision>
+    </link>
+
+    <joint name="${prefix}base_to_camera_1_support_post" type="fixed">
+      <parent link="${base_link}"/>
+      <child link="${prefix}camera_1_support_post"/>
+      <origin xyz="-0.471 1.013 0.345" rpy="0 0 0"/>
+    </joint>
+
+    <link name="${prefix}camera_1_support_arm">
+      <inertial>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <mass value="0.45"/>
+        <inertia ixx="0.0002" ixy="0.0" ixz="0.0" iyy="0.0035" iyz="0.0" izz="0.0035"/>
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.30 0.045 0.045"/>
+        </geometry>
+        <material name="alu_gray"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.30 0.045 0.045"/>
+        </geometry>
+      </collision>
+    </link>
+
+    <joint name="${prefix}camera_1_support_post_to_arm" type="fixed">
+      <parent link="${prefix}camera_1_support_post"/>
+      <child link="${prefix}camera_1_support_arm"/>
+      <origin xyz="0.1725 0.003 0.318" rpy="0 0 0"/>
+    </joint>
+  </xacro:macro>
+</robot>

@@ -11,6 +11,7 @@ def generate_launch_description():
     tf_prefix = LaunchConfiguration("tf_prefix")
     gripper_type = LaunchConfiguration("gripper_type")
     gripper_rotation = LaunchConfiguration("gripper_rotation")
+    enable_cameras = LaunchConfiguration("enable_cameras")
 
     package_share = FindPackageShare("simple_ur_cell_description")
     description_file = PathJoinSubstitution(
@@ -33,6 +34,8 @@ def generate_launch_description():
                 gripper_type,
                 " gripper_rotation:=",
                 gripper_rotation,
+                " enable_cameras:=",
+                enable_cameras,
             ]
         ),
         value_type=str,
@@ -57,14 +60,20 @@ def generate_launch_description():
         ),
         DeclareLaunchArgument(
             "gripper_type",
-            default_value="egp64",
-            choices=["egu50", "egp64"],
-            description="Schunk gripper mounted on the robot flange.",
+            default_value="white_vacuum",
+            choices=["white_vacuum", "egu50", "egp64"],
+            description="End-effector mounted on the robot flange.",
         ),
         DeclareLaunchArgument(
             "gripper_rotation",
             default_value="0.0",
-            description="Gripper rotation around the flange Z axis in radians.",
+            description="Gripper rotation around the flange X (tool) axis in radians.",
+        ),
+        DeclareLaunchArgument(
+            "enable_cameras",
+            default_value="true",
+            choices=["true", "false"],
+            description="Mount the three RealSense D435i cameras and support posts.",
         ),
         DeclareLaunchArgument(
             "tf_prefix",
