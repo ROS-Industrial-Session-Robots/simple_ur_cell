@@ -75,6 +75,7 @@ def _build_gz_resource_path() -> str:
 def _launch_setup(context, *_args, **_kwargs):
     gz_resource_value = _build_gz_resource_path()
     os.environ["GZ_SIM_RESOURCE_PATH"] = gz_resource_value
+    os.environ.setdefault("GZ_IP", "127.0.0.1")
 
     ur_type = LaunchConfiguration("ur_type")
     tf_prefix = LaunchConfiguration("tf_prefix")
@@ -129,6 +130,10 @@ def _launch_setup(context, *_args, **_kwargs):
         ]
     )
 
+    set_gz_ip_env = SetEnvironmentVariable(
+        name="GZ_IP",
+        value="127.0.0.1",
+    )
     set_gz_resource_env = SetEnvironmentVariable(
         name="GZ_SIM_RESOURCE_PATH",
         value=gz_resource_value,
@@ -257,6 +262,7 @@ def _launch_setup(context, *_args, **_kwargs):
             )
 
     return extra_actions + [
+        set_gz_ip_env,
         set_gz_resource_env,
         ur_sim_launch,
         gz_primary_bridge,
@@ -269,6 +275,7 @@ def _launch_setup(context, *_args, **_kwargs):
 
 
 def generate_launch_description() -> LaunchDescription:
+    os.environ.setdefault("GZ_IP", "127.0.0.1")
     declared_arguments = [
         DeclareLaunchArgument(
             "ur_type",
