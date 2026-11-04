@@ -10,6 +10,7 @@ Brings up:
 """
 
 import os
+import signal
 import socket
 
 from ament_index_python.packages import PackageNotFoundError, get_package_share_directory
@@ -20,9 +21,11 @@ from launch.actions import (
     GroupAction,
     IncludeLaunchDescription,
     OpaqueFunction,
+    RegisterEventHandler,
     SetEnvironmentVariable,
 )
 from launch.conditions import IfCondition
+from launch.event_handlers import OnShutdown
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node, SetParameter
@@ -36,6 +39,33 @@ def _is_port_in_use(port: int = 7447) -> bool:
             return s.connect_ex(("127.0.0.1", port)) == 0
     except OSError:
         return False
+
+
+def _cleanup_stale_gazebo_processes() -> None:
+    """Terminate orphaned Gazebo Sim daemon processes (server/gui) left from prior runs.
+
+    Gazebo Harmonic Ruby/C++ processes can detach on Ctrl-C and survive as
+    orphaned background servers. If left running, newly started entity spawners
+    query the zombie server via gz-transport, causing models (table/cameras/robot)
+    to spawn into the invisible zombie server and controller spawners to timeout.
+    """
+    current_pid = os.getpid()
+    for pid_str in os.listdir("/proc"):
+        if not pid_str.isdigit():
+            continue
+        pid = int(pid_str)
+        if pid == current_pid:
+            continue
+        try:
+            with open(f"/proc/{pid}/cmdline", "rb") as f:
+                cmd = f.read().decode("utf-8", errors="ignore").replace("\x00", " ")
+            if ("gz sim server" in cmd or "gz sim gui" in cmd) and "python" not in cmd:
+                try:
+                    os.kill(pid, signal.SIGKILL)
+                except OSError:
+                    pass
+        except Exception:
+            pass
 
 
 def _build_gz_resource_path() -> str:
@@ -73,6 +103,7 @@ def _build_gz_resource_path() -> str:
 
 
 def _launch_setup(context, *_args, **_kwargs):
+    _cleanup_stale_gazebo_processes()
     gz_resource_value = _build_gz_resource_path()
     os.environ["GZ_SIM_RESOURCE_PATH"] = gz_resource_value
     os.environ.setdefault("GZ_IP", "127.0.0.1")
@@ -276,6 +307,11 @@ def _launch_setup(context, *_args, **_kwargs):
 
 def generate_launch_description() -> LaunchDescription:
     os.environ.setdefault("GZ_IP", "127.0.0.1")
+    shutdown_handler = RegisterEventHandler(
+        OnShutdown(
+            on_shutdown=lambda _event, _context: _cleanup_stale_gazebo_processes()
+        )
+    )
     declared_arguments = [
         DeclareLaunchArgument(
             "ur_type",
@@ -336,5 +372,6 @@ def generate_launch_description() -> LaunchDescription:
     ]
 
     return LaunchDescription(
-        declared_arguments + [OpaqueFunction(function=_launch_setup)]
+        declared_arguments
+        + [shutdown_handler, OpaqueFunction(function=_launch_setup)]
     )
