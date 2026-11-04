@@ -86,6 +86,7 @@ def generate_launch_description():
         Node(
             package="joint_state_publisher_gui",
             executable="joint_state_publisher_gui",
+            parameters=[{"robot_description": robot_description}],
         ),
         Node(
             package="robot_state_publisher",
