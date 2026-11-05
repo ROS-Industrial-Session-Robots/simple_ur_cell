@@ -129,6 +129,7 @@ def solve_topdown_ik(
 class CellSimTester(Node):
     def __init__(self) -> None:
         super().__init__("simple_ur_cell_sim_tester")
+        self.set_parameters([rclpy.parameter.Parameter("use_sim_time", rclpy.Parameter.Type.BOOL, True)])
         self.joint_state: Optional[JointState] = None
         self.camera_rgb: Dict[str, Image] = {}
         self.camera_depth: Dict[str, Image] = {}
@@ -339,13 +340,13 @@ class CellSimTester(Node):
         if not self.send_waypoints([(q_pre_pick, 3.5), (q_pick, 5.5)]):
             return False
 
-        self.spin_wait(0.3)
+        self.spin_wait(0.2)
         self.get_logger().info("Closing EGU 50 gripper jaws on fruit...")
-        self.command_gripper(0.045)  # Close fingers to clamp fruit
         res_act = self.call_trigger(self.activate_cli)
         if res_act:
             self.get_logger().info(f"Grasp status: {res_act.message}")
-        self.spin_wait(0.4)
+        self.command_gripper(0.045)  # Close fingers to clamp fruit
+        self.spin_wait(0.3)
 
         self.get_logger().info("Lifting fruit and moving above sorting tray...")
         if not self.send_waypoints([(q_lift, 2.0), (q_pre_place, 4.5), (q_place, 6.0)]):
@@ -399,9 +400,15 @@ def main() -> int:
             return 0 if tester.execute_pick_and_place(args.fruit) else 1
         return 0
     finally:
-        tester.destroy_node()
+        try:
+            tester.destroy_node()
+        except Exception:
+            pass
         if rclpy.ok():
-            rclpy.shutdown()
+            try:
+                rclpy.shutdown()
+            except Exception:
+                pass
 
 
 if __name__ == "__main__":

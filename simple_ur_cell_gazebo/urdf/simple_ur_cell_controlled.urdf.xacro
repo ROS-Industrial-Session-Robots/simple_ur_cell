@@ -125,13 +125,8 @@
         </ros>
       </plugin>
 
-      <!-- Dynamic grasp assist latch for each graspable plastic fruit -->
-      <xacro:if value="${'$(arg gripper_type)' == 'egu50'}">
-        <xacro:property name="grasp_parent" value="$(arg tf_prefix)egu50_base_link"/>
-      </xacro:if>
-      <xacro:unless value="${'$(arg gripper_type)' == 'egu50'}">
-        <xacro:property name="grasp_parent" value="$(arg tf_prefix)white_vacuum_link"/>
-      </xacro:unless>
+      <!-- Dynamic grasp assist latch for each graspable plastic fruit attached to wrist_3_link -->
+      <xacro:property name="grasp_parent" value="$(arg tf_prefix)wrist_3_link"/>
 
       <plugin filename="gz-sim-detachable-joint-system" name="gz::sim::systems::DetachableJoint">
         <parent_link>${grasp_parent}</parent_link>

@@ -15,6 +15,10 @@
       <child link="${prefix}egu50_base_link"/>
     </joint>
 
+    <gazebo reference="${prefix}schunk_egu50_mount_joint">
+      <preserveFixedJoint>true</preserveFixedJoint>
+    </gazebo>
+
     <link name="${prefix}egu50_base_link">
       <inertial>
         <origin xyz="8.9551e-07 0.038777 -0.00020445" rpy="0 0 0"/>
