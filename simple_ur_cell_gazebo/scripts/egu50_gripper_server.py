@@ -259,6 +259,7 @@ class EGU50GripperServer(Node):
     def _handle_activate(
         self, _request: Trigger.Request, response: Trigger.Response
     ) -> Trigger.Response:
+        self.service_activated = True
         self.gripper_closed = True
         if self.grasped_object:
             response.success = True
@@ -291,7 +292,9 @@ class EGU50GripperServer(Node):
     def _handle_deactivate(
         self, _request: Trigger.Request, response: Trigger.Response
     ) -> Trigger.Response:
+        self.service_activated = False
         self.gripper_closed = False
+        self.joint_physically_closed = False
         prev_obj = self._detach_all()
         response.success = True
         if prev_obj:
@@ -305,22 +308,27 @@ class EGU50GripperServer(Node):
         for name, pos in zip(msg.name, msg.position):
             if self.joint_name in name and not name.endswith("mimic"):
                 self.current_joint_pos = float(pos)
-                # Gripper commanded to close past threshold
-                if pos >= self.close_joint_threshold and not self.gripper_closed:
-                    self.gripper_closed = True
-                    if not self.grasped_object:
-                        tcp_xyz = self._lookup_tcp_xyz()
-                        if tcp_xyz is not None:
-                            closest, dist = self._find_closest_fruit(tcp_xyz)
-                            if closest is not None and dist <= self.grasp_threshold:
-                                self._attach_model(closest, dist)
-                            else:
-                                self.grasp_active = True
-                # Gripper commanded to open below threshold
-                elif pos <= self.open_joint_threshold and self.gripper_closed:
-                    self.gripper_closed = False
-                    if self.grasp_active or self.grasped_object:
-                        self._detach_all()
+                # Gripper physically closing past threshold
+                if pos >= self.close_joint_threshold:
+                    if not self.joint_physically_closed:
+                        self.joint_physically_closed = True
+                        self.gripper_closed = True
+                        if not self.grasped_object:
+                            tcp_xyz = self._lookup_tcp_xyz()
+                            if tcp_xyz is not None:
+                                closest, dist = self._find_closest_fruit(tcp_xyz)
+                                if closest is not None and dist <= self.grasp_threshold:
+                                    self._attach_model(closest, dist)
+                                else:
+                                    self.grasp_active = True
+                # Gripper physically opening below threshold
+                elif pos <= self.open_joint_threshold:
+                    if self.joint_physically_closed:
+                        self.joint_physically_closed = False
+                        self.gripper_closed = False
+                        self.service_activated = False
+                        if self.grasp_active or self.grasped_object:
+                            self._detach_all()
                 break
 
     def _on_timer(self) -> None:
