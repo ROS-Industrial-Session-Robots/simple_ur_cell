@@ -1,17 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
     Semantic Robot Description Format (SRDF) for simple_ur_cell
-    Equipped with white_vacuum gripper and 3x RealSense D435i cameras + structural supports.
+    Equipped with Schunk EGU 50 gripper (gripper_type:=egu50) and 3x RealSense D435i cameras + structural supports.
 -->
 <robot name="simple_ur_cell">
     <!-- 1. PLANNING GROUPS -->
+    <!-- Chain only: Tesseract rejects a group that mixes <joint> and <chain> entries.
+         The chain covers the same six UR joints for MoveIt. -->
     <group name="ur_arm">
-        <joint name="shoulder_pan_joint"/>
-        <joint name="shoulder_lift_joint"/>
-        <joint name="elbow_joint"/>
-        <joint name="wrist_1_joint"/>
-        <joint name="wrist_2_joint"/>
-        <joint name="wrist_3_joint"/>
         <chain base_link="base_link" tip_link="egu50_tool0"/>
     </group>
 
@@ -113,25 +109,18 @@
     <disable_collisions link1="camera_3_link" link2="camera_1_support_post" reason="Never"/>
     <disable_collisions link1="camera_3_link" link2="camera_1_support_arm" reason="Never"/>
 
-    <!-- 5. DISABLE COLLISIONS: WRIST FLANGE ADAPTOR, WRIST CAMERA 2 & WHITE VACUUM GRIPPER -->
+    <!-- 5. DISABLE COLLISIONS: WRIST FLANGE ADAPTOR & WRIST CAMERA 2 -->
     <disable_collisions link1="realsense_flange_adaptor_v2_link" link2="wrist_2_link" reason="Never"/>
     <disable_collisions link1="realsense_flange_adaptor_v2_link" link2="wrist_3_link" reason="Adjacent"/>
     <disable_collisions link1="realsense_flange_adaptor_v2_link" link2="camera_2_link" reason="Adjacent"/>
     <disable_collisions link1="realsense_flange_adaptor_v2_link" link2="camera_2_usb_plug" reason="Adjacent"/>
-    <disable_collisions link1="realsense_flange_adaptor_v2_link" link2="white_vacuum_link" reason="Adjacent"/>
 
     <disable_collisions link1="camera_2_link" link2="camera_2_usb_plug" reason="Adjacent"/>
     <disable_collisions link1="camera_2_link" link2="wrist_2_link" reason="Never"/>
     <disable_collisions link1="camera_2_link" link2="wrist_3_link" reason="Adjacent"/>
-    <disable_collisions link1="camera_2_link" link2="white_vacuum_link" reason="Never"/>
 
     <disable_collisions link1="camera_2_usb_plug" link2="wrist_2_link" reason="Never"/>
     <disable_collisions link1="camera_2_usb_plug" link2="wrist_3_link" reason="Adjacent"/>
-    <disable_collisions link1="camera_2_usb_plug" link2="white_vacuum_link" reason="Never"/>
-
-    <disable_collisions link1="white_vacuum_link" link2="wrist_1_link" reason="Never"/>
-    <disable_collisions link1="white_vacuum_link" link2="wrist_2_link" reason="Never"/>
-    <disable_collisions link1="white_vacuum_link" link2="wrist_3_link" reason="Adjacent"/>
 
     <!-- 6. DISABLE COLLISIONS: SCHUNK EGU 50 GRIPPER WITH CUSTOM 10.5 CM BLOCK FINGERS -->
     <disable_collisions link1="egu50_base_link" link2="wrist_1_link" reason="Never"/>
