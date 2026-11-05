@@ -167,8 +167,8 @@ class CellSimTester(Node):
         self.tf_buffer = tf2_ros.Buffer()
         self.tf_listener = tf2_ros.TransformListener(self.tf_buffer, self)
 
-        self.activate_cli = self.create_client(Trigger, "/pneumatic_gripper/activate")
-        self.deactivate_cli = self.create_client(Trigger, "/pneumatic_gripper/deactivate")
+        self.activate_cli = self.create_client(Trigger, "/egu50_gripper/activate")
+        self.deactivate_cli = self.create_client(Trigger, "/egu50_gripper/deactivate")
         self.traj_cli = ActionClient(
             self,
             FollowJointTrajectory,
@@ -247,10 +247,10 @@ class CellSimTester(Node):
                     ok = False
 
         if not self.activate_cli.wait_for_service(timeout_sec=2.0):
-            self.get_logger().error("FAIL: /pneumatic_gripper/activate service unavailable.")
+            self.get_logger().error("FAIL: /egu50_gripper/activate service unavailable.")
             ok = False
         else:
-            self.get_logger().info("PASS: /pneumatic_gripper/{activate,deactivate} ready.")
+            self.get_logger().info("PASS: /egu50_gripper/{activate,deactivate} ready.")
 
         if not self.traj_cli.wait_for_server(timeout_sec=2.0):
             self.get_logger().error("FAIL: scaled_joint_trajectory_controller action unavailable.")

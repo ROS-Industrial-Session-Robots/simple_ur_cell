@@ -2,9 +2,9 @@
 
 Brings up:
   1. Gazebo Harmonic (fruit_pick_place.sdf with Ogre2 RGB-D rendering & static sorting tray)
-  2. UR5e + white_vacuum gripper + 3x RealSense D435i cameras + gz_ros2_control
-  3. ros_gz_bridge for all 3 RGB-D cameras, vacuum DetachableJoints, and fruit poses
-  4. vacuum_gripper_server (/pneumatic_gripper/activate & /pneumatic_gripper/deactivate)
+  2. UR5e + Schunk EGU 50 parallel gripper + 3x RealSense D435i cameras + gz_ros2_control
+  3. ros_gz_bridge for all 3 RGB-D cameras, DetachableJoints, and fruit poses
+  4. egu50_gripper_server (/egu50_gripper/activate & /egu50_gripper/deactivate)
   5. spawn_fruits.py (spawns plastic apple, banana, orange, lemon once UR5e is settled)
   6. Optional MoveIt 2 move_group (launch_moveit:=true)
 """
@@ -218,17 +218,18 @@ def _launch_setup(context, *_args, **_kwargs):
         output="screen",
     )
 
-    # Pneumatic vacuum / parallel gripper Trigger service node
-    vacuum_gripper_node = Node(
+    # Schunk EGU 50 parallel gripper Trigger service & DetachableJoint assist node
+    egu50_gripper_node = Node(
         package="simple_ur_cell_gazebo",
-        executable="vacuum_gripper_server.py",
-        name="vacuum_gripper_server",
+        executable="egu50_gripper_server.py",
+        name="egu50_gripper_server",
         parameters=[
             {
                 "use_sim_time": True,
                 "world_frame": "world",
                 "tf_prefix": tf_prefix,
                 "tcp_frame": "egu50_tool0",
+                "grasp_distance_threshold": 0.075,
                 "suction_distance_threshold": 0.075,
             }
         ],
@@ -298,7 +299,7 @@ def _launch_setup(context, *_args, **_kwargs):
         ur_sim_launch,
         gz_primary_bridge,
         gz_depth_info_bridge,
-        vacuum_gripper_node,
+        egu50_gripper_node,
         egu50_gripper_spawner,
         fruit_spawner,
         moveit_group,

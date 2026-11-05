@@ -55,12 +55,6 @@
           <color rgba="0.25 0.25 0.25 1.0"/>
         </material>
       </visual>
-      <collision>
-        <origin xyz="0.03115 -0.00245 0.0" rpy="0 0 0"/>
-        <geometry>
-          <box size="0.0723 0.0209 0.015"/>
-        </geometry>
-      </collision>
       <!-- Custom 10.5 cm block finger - 15 mm thickness (X_j), 105 mm height (Y_j), 40 mm width (Z_j) -->
       <visual>
         <origin xyz="0.0748 0.0525 0.01258" rpy="0 0 0"/>
@@ -85,7 +79,7 @@
       <child link="${prefix}egu50_jaw_right"/>
       <axis xyz="-1 0 0"/>
       <limit lower="0.0" upper="0.051" effort="100.0" velocity="0.1"/>
-      <dynamics damping="10.0" friction="1.0"/>
+      <dynamics damping="1.0" friction="0.1"/>
     </joint>
 
     <!-- Left Jaw - Carrier + 10.5 cm (0.105 m) block finger -->
@@ -105,12 +99,6 @@
           <color rgba="0.25 0.25 0.25 1.0"/>
         </material>
       </visual>
-      <collision>
-        <origin xyz="-0.02215 -0.00245 0.0" rpy="0 0 0"/>
-        <geometry>
-          <box size="0.0723 0.0209 0.015"/>
-        </geometry>
-      </collision>
       <!-- Custom 10.5 cm block finger - 15 mm thickness (X_j), 105 mm height (Y_j), 40 mm width (Z_j) -->
       <visual>
         <origin xyz="-0.0658 0.0525 0.01258" rpy="0 0 0"/>
@@ -137,7 +125,7 @@
         <axis xyz="-1 0 0"/>
         <limit lower="-0.051" upper="0.0" effort="100.0" velocity="0.1"/>
         <mimic joint="${prefix}egu50_joint" multiplier="-1.0" offset="0.0"/>
-        <dynamics damping="10.0" friction="1.0"/>
+        <dynamics damping="1.0" friction="0.1"/>
       </joint>
     </xacro:if>
     <xacro:unless value="${use_mimic}">

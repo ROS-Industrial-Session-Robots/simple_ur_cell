@@ -10,6 +10,7 @@ install(
 
 install(
   PROGRAMS
+    scripts/egu50_gripper_server.py
     scripts/vacuum_gripper_server.py
     scripts/spawn_fruits.py
     scripts/test_pick_and_place.py
