@@ -1,0 +1,8 @@
+<?xml version="1.0"?>
+<robot name="simple_ur_cell" xmlns:xacro="http://ros.org/wiki/xacro"
+       xmlns:tesseract="https://github.com/tesseract-robotics/tesseract"
+       tesseract:make_convex="true">
+  <xacro:arg name="simulation_controllers" default="$(find simple_ur_cell_gazebo)/config/ros2_controllers.yaml"/>
+  <xacro:arg name="add_gazebo_rgbd" default="false"/>
+  <xacro:include filename="$(find simple_ur_cell_gazebo)/urdf/simple_ur_cell_controlled.urdf.xacro"/>
+</robot>

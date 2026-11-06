@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<robot name="simple_ur_cell" xmlns:xacro="http://ros.org/wiki/xacro">
+  <kinematics_plugin_config filename="package://revised_planning_server/config/tesseract_kinematics_plugins.yaml"/>
+  <contact_managers_plugin_config filename="package://tesseract/support/urdf/contact_manager_plugins.yaml"/>
+  <xacro:include filename="$(find simple_ur_cell_moveit_config)/config/simple_ur_cell.srdf"/>
+</robot>
