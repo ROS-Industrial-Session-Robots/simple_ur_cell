@@ -43,7 +43,7 @@ def generate_launch_description() -> LaunchDescription:
                 [
                     FindPackageShare("simple_ur_cell_gazebo"),
                     "config",
-                    "ros2_controllers.yaml",
+                    "ros2_controllers_real.yaml",
                 ]
             ),
             "rviz_config_file": PathJoinSubstitution(
