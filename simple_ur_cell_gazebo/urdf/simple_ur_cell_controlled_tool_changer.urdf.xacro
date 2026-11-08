@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<!-- simple_ur_cell_controlled with the EGU 50 on the automatic tool changer, as on the real robot.
+     For launch files that build the xacro command themselves and cannot pass use_tool_changer
+     (ur_simulation_gz ur_sim_control.launch.py). The first xacro:arg declaration sets the default.
+     No colon followed by a space in comments here, since ur_sim_control passes the URDF unquoted
+     and ROS would then try to parse it as YAML. -->
+<robot name="simple_ur_cell" xmlns:xacro="http://ros.org/wiki/xacro">
+  <xacro:arg name="use_tool_changer" default="true"/>
+  <xacro:include filename="$(find simple_ur_cell_gazebo)/urdf/simple_ur_cell_controlled.urdf.xacro"/>
+</robot>

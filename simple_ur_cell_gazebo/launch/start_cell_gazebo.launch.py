@@ -81,6 +81,7 @@ def _build_gz_resource_path() -> str:
 
     for pkg_name in (
         "simple_ur_cell_description",
+        "automatic_tool_changer_description",
         "example_table_description",
         "schunk_gripper_description",
         "realsense2_description",
@@ -118,11 +119,16 @@ def _launch_setup(context, *_args, **_kwargs):
     launch_moveit = LaunchConfiguration("launch_moveit")
     suction_distance_threshold = LaunchConfiguration("suction_distance_threshold")
 
+    # ur_sim_control.launch.py builds the xacro command itself, so the tool changer variant is a
+    # separate wrapper file rather than an extra xacro argument.
+    use_tool_changer = LaunchConfiguration("use_tool_changer").perform(context).lower() == "true"
     description_file = PathJoinSubstitution(
         [
             FindPackageShare("simple_ur_cell_gazebo"),
             "urdf",
-            "simple_ur_cell_controlled.urdf.xacro",
+            "simple_ur_cell_controlled_tool_changer.urdf.xacro"
+            if use_tool_changer
+            else "simple_ur_cell_controlled.urdf.xacro",
         ]
     )
     controllers_file = PathJoinSubstitution(
@@ -364,6 +370,12 @@ def generate_launch_description() -> LaunchDescription:
             "suction_distance_threshold",
             default_value="0.065",
             description="Maximum 3D distance (m) from white_vacuum_tool0 to latch onto a fruit.",
+        ),
+        DeclareLaunchArgument(
+            "use_tool_changer",
+            default_value="false",
+            choices=["true", "false"],
+            description="Mount the EGU 50 on the automatic tool changer, as on the real robot.",
         ),
         DeclareLaunchArgument(
             "launch_moveit",

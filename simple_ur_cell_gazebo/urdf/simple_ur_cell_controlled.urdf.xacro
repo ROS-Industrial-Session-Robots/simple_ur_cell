@@ -8,6 +8,8 @@
   <xacro:arg name="tf_prefix" default=""/>
   <xacro:arg name="gripper_type" default="egu50"/>
   <xacro:arg name="gripper_rotation" default="0.0"/>
+  <!-- true: EGU 50 mounted on the automatic tool changer, as on the real robot -->
+  <xacro:arg name="use_tool_changer" default="false"/>
   <xacro:arg name="enable_cameras" default="true"/>
   <xacro:arg name="add_gazebo_rgbd" default="true"/>
 
@@ -57,6 +59,7 @@
     tf_prefix="$(arg tf_prefix)"
     gripper_type="$(arg gripper_type)"
     gripper_rotation="$(arg gripper_rotation)"
+    use_tool_changer="$(arg use_tool_changer)"
     enable_cameras="$(arg enable_cameras)"
     add_gazebo_rgbd="$(arg add_gazebo_rgbd)"
     joint_limits_parameters_file="$(arg joint_limit_parameters_file)"
