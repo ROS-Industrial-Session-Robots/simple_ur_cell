@@ -25,13 +25,12 @@ RUN --mount=type=ssh \
        vcs import /ros2_ws/src < /ros2_ws/src/simple_ur_cell/dependencies.repos
 
 # System dependencies of the packages built below. Only the package.xml files are copied, so code
-# changes keep this layer cached. gazebo_ros (Gazebo Classic, no Jazzy package) is declared by
-# schunk_gripper_description.
+# changes keep this layer cached.
 COPY simple_ur_cell_bringup/package.xml /ros2_ws/src/simple_ur_cell/simple_ur_cell_bringup/
 COPY simple_ur_cell_description/package.xml /ros2_ws/src/simple_ur_cell/simple_ur_cell_description/
 COPY simple_ur_cell_moveit_config/package.xml /ros2_ws/src/simple_ur_cell/simple_ur_cell_moveit_config/
 RUN apt-get update && rosdep update --rosdistro jazzy \
-    && rosdep install -y --rosdistro jazzy --ignore-src --skip-keys gazebo_ros \
+    && rosdep install -y --rosdistro jazzy --ignore-src \
        --from-paths $(colcon list --packages-up-to simple_ur_cell_bringup simple_ur_cell_moveit_config --paths-only) \
     && rm -rf /var/lib/apt/lists/*
 

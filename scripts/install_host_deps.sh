@@ -35,7 +35,6 @@ if [[ ! -d "${WS_DIR}/src/example_table_description" || ! -d "${WS_DIR}/src/schu
 fi
 
 # 3. Install the system dependencies declared in the package.xml files of the packages we build
-# Note: gazebo_ros is Gazebo Classic (deprecated/unavailable in Jazzy); skip it for schunk_gripper_description
 if [[ ! -d /etc/ros/rosdep/sources.list.d ]]; then
   sudo rosdep init
 fi
@@ -45,7 +44,6 @@ rosdep install \
   --from-paths "${PACKAGE_PATHS[@]}" \
   --ignore-src \
   --rosdistro jazzy \
-  --skip-keys="gazebo_ros" \
   -r -y
 
 echo "[simple_ur_cell] Host dependencies installed successfully."
