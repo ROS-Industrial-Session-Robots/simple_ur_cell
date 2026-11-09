@@ -122,7 +122,8 @@
         parent_link="${tf_prefix}base_link"
         name="${tf_prefix}camera_3"
         add_gazebo_rgbd="${add_gazebo_rgbd}">
-        <origin xyz="-0.552196 -0.319161 1.103324" rpy="-0.013873041595 1.006600131495 1.398880968002"/>
+        <!-- <origin xyz="-0.552196 -0.319161 1.103324" rpy="-0.013873041595 1.006600131495 1.398880968002"/> -->
+        <origin xyz="-0.552797 -0.318624 1.100944" rpy="0.006389020000 0.987553900000 1.444620200000"/>
       </xacro:realsense-camera>
 
       <xacro:cell_camera_supports base_link="${tf_prefix}base_link" prefix="${tf_prefix}"/>
