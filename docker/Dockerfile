@@ -8,6 +8,7 @@ ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update && apt-get install -y --no-install-recommends \
     git \
     mesa-utils \
+    openssh-client \
     python3-colcon-common-extensions \
     python3-numpy \
     python3-vcstool \
@@ -15,6 +16,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ros-jazzy-moveit \
     ros-jazzy-position-controllers \
     ros-jazzy-realsense2-description \
+    ros-jazzy-rmw-cyclonedds-cpp \
     ros-jazzy-ros-gz-bridge \
     ros-jazzy-ros-gz-sim \
     ros-jazzy-ur-client-library \
@@ -29,7 +31,11 @@ WORKDIR /ros2_ws
 
 # Copy simple_ur_cell and import external description repos if not mounted from workspace
 COPY . /ros2_ws/src/simple_ur_cell
-RUN vcs import /ros2_ws/src < /ros2_ws/src/simple_ur_cell/dependencies.repos
+# The dependencies use git@ URLs: forward the host SSH agent (compose: build.ssh).
+RUN --mount=type=ssh \
+    mkdir -p -m 700 /root/.ssh \
+    && GIT_SSH_COMMAND="ssh -o StrictHostKeyChecking=accept-new" \
+       vcs import /ros2_ws/src < /ros2_ws/src/simple_ur_cell/dependencies.repos
 
 RUN source /opt/ros/jazzy/setup.bash && \
     colcon build --symlink-install \

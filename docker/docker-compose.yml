@@ -1,8 +1,12 @@
+x-build: &build
+  context: ..
+  dockerfile: docker/Dockerfile
+  ssh:
+    - default
+
 services:
   simple_ur_cell_sim:
-    build:
-      context: ..
-      dockerfile: docker/Dockerfile
+    build: *build
     image: simple_ur_cell_gazebo:jazzy
     container_name: simple_ur_cell_sim
     network_mode: host
@@ -23,3 +27,19 @@ services:
       launch_rviz:=true
       gazebo_gui:=true
       spawn_fruits:=true
+
+  # Headless ros2_control with mock hardware, robot_state_publisher and the
+  # controllers. Do not run together with simple_ur_cell_sim.
+  simple_ur_cell_mock:
+    build: *build
+    image: simple_ur_cell_gazebo:jazzy
+    container_name: simple_ur_cell_mock
+    network_mode: host
+    ipc: host
+    environment:
+      - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-0}
+      - RMW_IMPLEMENTATION=${RMW_IMPLEMENTATION:-rmw_fastrtps_cpp}
+    command: >
+      ros2 launch simple_ur_cell_gazebo start_cell_real_mock.launch.py
+      use_mock_hardware:=true
+      launch_rviz:=false
