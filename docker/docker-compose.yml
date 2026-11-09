@@ -5,6 +5,17 @@ x-build: &build
     - default
 
 services:
+  # Data-only image with the descriptions, mounted read-only by other containers
+  # (e.g. revised_planning_server). Only built, never started:
+  #   docker compose --profile descriptions build simple_ur_cell_descriptions
+  simple_ur_cell_descriptions:
+    build:
+      <<: *build
+      dockerfile: docker/descriptions.Dockerfile
+    image: simple_ur_cell_descriptions:jazzy
+    profiles:
+      - descriptions
+
   # Headless ros2_control with mock hardware, robot_state_publisher and the
   # controllers. Do not run together with simple_ur_cell_real or the simulation
   # (simple_ur_cell_gz_sim).
