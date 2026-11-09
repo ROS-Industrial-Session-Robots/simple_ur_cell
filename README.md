@@ -24,7 +24,7 @@ The Gazebo Harmonic simulation of this cell lives in [`simple_ur_cell_gz_sim`](h
 From the workspace root (e.g., `/home/adm-esa/ros_i_ws`):
 
 ```bash
-# Install required ROS 2 Jazzy apt packages & import VCS repos
+# Import VCS repos & install the system dependencies declared in the package.xml files (rosdep)
 ./src/simple_ur_cell/scripts/install_host_deps.sh
 
 # Build the cell description, bringup, and MoveIt config packages

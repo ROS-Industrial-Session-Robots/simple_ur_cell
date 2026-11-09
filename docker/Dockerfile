@@ -5,36 +5,37 @@ FROM osrf/ros:jazzy-desktop
 SHELL ["/bin/bash", "-c"]
 ENV DEBIAN_FRONTEND=noninteractive
 
-# Install the UR driver and controllers, RealSense D435i description, MoveIt 2, and VCS tools
+# Build tools and the RMW choice only; package dependencies come from the package.xml files (rosdep below)
 RUN apt-get update && apt-get install -y --no-install-recommends \
     git \
-    mesa-utils \
     openssh-client \
     python3-colcon-common-extensions \
-    python3-numpy \
     python3-vcstool \
-    ros-jazzy-effort-controllers \
-    ros-jazzy-moveit \
-    ros-jazzy-pose-broadcaster \
-    ros-jazzy-position-controllers \
-    ros-jazzy-realsense2-description \
     ros-jazzy-rmw-cyclonedds-cpp \
-    ros-jazzy-ur-client-library \
-    ros-jazzy-ur-controllers \
-    ros-jazzy-ur-description \
-    ros-jazzy-ur-robot-driver \
-    ros-jazzy-velocity-controllers \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /ros2_ws
 
-# Copy simple_ur_cell and import external description repos if not mounted from workspace
-COPY . /ros2_ws/src/simple_ur_cell
+# Import the external description repos.
 # The dependencies use git@ URLs: forward the host SSH agent (compose: build.ssh).
+COPY dependencies.repos /ros2_ws/src/simple_ur_cell/dependencies.repos
 RUN --mount=type=ssh \
     mkdir -p -m 700 /root/.ssh \
     && GIT_SSH_COMMAND="ssh -o StrictHostKeyChecking=accept-new" \
        vcs import /ros2_ws/src < /ros2_ws/src/simple_ur_cell/dependencies.repos
+
+# System dependencies of the packages built below. Only the package.xml files are copied, so code
+# changes keep this layer cached. gazebo_ros (Gazebo Classic, no Jazzy package) is declared by
+# schunk_gripper_description.
+COPY simple_ur_cell_bringup/package.xml /ros2_ws/src/simple_ur_cell/simple_ur_cell_bringup/
+COPY simple_ur_cell_description/package.xml /ros2_ws/src/simple_ur_cell/simple_ur_cell_description/
+COPY simple_ur_cell_moveit_config/package.xml /ros2_ws/src/simple_ur_cell/simple_ur_cell_moveit_config/
+RUN apt-get update && rosdep update --rosdistro jazzy \
+    && rosdep install -y --rosdistro jazzy --ignore-src --skip-keys gazebo_ros \
+       --from-paths $(colcon list --packages-up-to simple_ur_cell_bringup simple_ur_cell_moveit_config --paths-only) \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY . /ros2_ws/src/simple_ur_cell
 
 RUN source /opt/ros/jazzy/setup.bash && \
     colcon build --symlink-install \
