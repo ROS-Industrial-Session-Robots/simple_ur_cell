@@ -29,7 +29,7 @@ def generate_launch_description() -> LaunchDescription:
             " ",
             PathJoinSubstitution(
                 [
-                    FindPackageShare("simple_ur_cell_description"),
+                    FindPackageShare("simple_ur_cell_bringup"),
                     "urdf",
                     "simple_ur_cell_controlled.urdf.xacro",
                 ]
@@ -52,7 +52,6 @@ def generate_launch_description() -> LaunchDescription:
             gripper_type,
             " use_tool_changer:=",
             use_tool_changer,
-            " add_gazebo_rgbd:=false",
         ]
     )
 

@@ -5,34 +5,12 @@ x-build: &build
     - default
 
 services:
-  simple_ur_cell_sim:
-    build: *build
-    image: simple_ur_cell_gazebo:jazzy
-    container_name: simple_ur_cell_sim
-    network_mode: host
-    ipc: host
-    environment:
-      - DISPLAY=${DISPLAY:-:0}
-      - WAYLAND_DISPLAY=${WAYLAND_DISPLAY:-}
-      - XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR:-/tmp}
-      - QT_X11_NO_MITSHM=1
-      - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-0}
-      - NVIDIA_VISIBLE_DEVICES=all
-      - NVIDIA_DRIVER_CAPABILITIES=all
-    volumes:
-      - /tmp/.X11-unix:/tmp/.X11-unix:rw
-      - /dev/dri:/dev/dri
-    command: >
-      ros2 launch simple_ur_cell_gazebo start_cell_gazebo.launch.py
-      launch_rviz:=true
-      gazebo_gui:=true
-      spawn_fruits:=true
-
   # Headless ros2_control with mock hardware, robot_state_publisher and the
-  # controllers. Do not run together with simple_ur_cell_sim.
+  # controllers. Do not run together with simple_ur_cell_real or the simulation
+  # (simple_ur_cell_gz_sim).
   simple_ur_cell_mock:
     build: *build
-    image: simple_ur_cell_gazebo:jazzy
+    image: simple_ur_cell:jazzy
     container_name: simple_ur_cell_mock
     network_mode: host
     ipc: host
@@ -46,10 +24,10 @@ services:
       launch_rviz:=false
 
   # UR driver against the real robot: ROBOT_IP=<ip> docker compose up simple_ur_cell_real
-  # Do not run together with simple_ur_cell_sim or simple_ur_cell_mock.
+  # Do not run together with simple_ur_cell_mock or the simulation (simple_ur_cell_gz_sim).
   simple_ur_cell_real:
     build: *build
-    image: simple_ur_cell_gazebo:jazzy
+    image: simple_ur_cell:jazzy
     container_name: simple_ur_cell_real
     network_mode: host
     ipc: host

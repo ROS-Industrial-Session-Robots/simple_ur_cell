@@ -7,13 +7,6 @@
     parent_link
     name:=camera
     use_nominal_extrinsics:=true
-    add_gazebo_rgbd:=true
-    update_rate:=15
-    image_width:=640
-    image_height:=480
-    horizontal_fov:=1.211259
-    near_clip:=0.1
-    far_clip:=10.0
     *origin">
 
     <xacro:property name="d435_cam_depth_to_infra1_offset" value="0.0"/>
@@ -125,30 +118,5 @@
     </xacro:if>
 
     <xacro:d435i_imu_modules name="${name}" use_nominal_extrinsics="${use_nominal_extrinsics}"/>
-
-    <xacro:if value="${add_gazebo_rgbd}">
-      <gazebo reference="${name}_link">
-        <sensor name="${name}_rgbd_sensor" type="rgbd_camera">
-          <always_on>1</always_on>
-          <update_rate>${update_rate}</update_rate>
-          <visualize>true</visualize>
-          <topic>${name}/${name}</topic>
-          <gz_frame_id>${name}_color_optical_frame</gz_frame_id>
-          <camera>
-            <horizontal_fov>${horizontal_fov}</horizontal_fov>
-            <image>
-              <width>${image_width}</width>
-              <height>${image_height}</height>
-              <format>R8G8B8</format>
-            </image>
-            <clip>
-              <near>${near_clip}</near>
-              <far>${far_clip}</far>
-            </clip>
-            <optical_frame_id>${name}_color_optical_frame</optical_frame_id>
-          </camera>
-        </sensor>
-      </gazebo>
-    </xacro:if>
   </xacro:macro>
 </robot>

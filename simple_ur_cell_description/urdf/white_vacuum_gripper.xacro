@@ -47,11 +47,6 @@
       <xacro:insert_block name="origin"/>
     </joint>
 
-    <!-- Preserve link in Gazebo SDF so DetachableJoint can reference ${prefix}white_vacuum_link -->
-    <gazebo reference="${prefix}white_vacuum_mount_joint">
-      <preserveFixedJoint>true</preserveFixedJoint>
-    </gazebo>
-
     <!-- Suction TCP frame matching embodied_ai_cell -->
     <link name="${prefix}white_vacuum_tool0"/>
     <joint name="${prefix}white_vacuum_tool0_joint" type="fixed">

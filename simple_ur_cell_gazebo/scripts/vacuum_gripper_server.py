@@ -1,1 +1,0 @@
-egu50_gripper_server.py

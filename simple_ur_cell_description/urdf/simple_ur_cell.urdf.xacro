@@ -8,7 +8,6 @@
   <xacro:arg name="gripper_rotation" default="0.0"/>
   <xacro:arg name="use_tool_changer" default="false"/>
   <xacro:arg name="enable_cameras" default="true"/>
-  <xacro:arg name="add_gazebo_rgbd" default="true"/>
   <xacro:arg
     name="joint_limits_parameters_file"
     default="$(find ur_description)/config/$(arg ur_type)/joint_limits.yaml"/>
@@ -32,7 +31,6 @@
     gripper_rotation="$(arg gripper_rotation)"
     use_tool_changer="$(arg use_tool_changer)"
     enable_cameras="$(arg enable_cameras)"
-    add_gazebo_rgbd="$(arg add_gazebo_rgbd)"
     joint_limits_parameters_file="$(arg joint_limits_parameters_file)"
     kinematics_parameters_file="$(arg kinematics_parameters_file)"
     physical_parameters_file="$(arg physical_parameters_file)"

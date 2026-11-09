@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<!-- Simple UR Cell with the ur_robot_driver ros2_control hardware interface (real robot or mock hardware) -->
+<robot name="simple_ur_cell" xmlns:xacro="http://ros.org/wiki/xacro">
+  <xacro:include filename="$(find simple_ur_cell_description)/urdf/simple_ur_cell.urdf.xacro"/>
+  <xacro:include filename="$(find ur_robot_driver)/urdf/ur.ros2_control.xacro"/>
+
+  <xacro:arg name="transmission_hw_interface" default=""/>
+  <xacro:arg name="robot_ip" default="0.0.0.0"/>
+  <xacro:arg name="headless_mode" default="false"/>
+  <xacro:arg name="ur_script_filename" default="$(find ur_client_library)/resources/external_control.urscript"/>
+  <xacro:arg name="ur_output_recipe_filename" default="$(find ur_robot_driver)/resources/rtde_output_recipe.txt"/>
+  <xacro:arg name="ur_input_recipe_filename" default="$(find ur_robot_driver)/resources/rtde_input_recipe.txt"/>
+  <xacro:arg name="use_mock_hardware" default="false"/>
+  <xacro:arg name="mock_sensor_commands" default="false"/>
+
+  <xacro:ur_ros2_control
+    name="$(arg ur_type)"
+    tf_prefix="$(arg tf_prefix)"
+    kinematics_parameters_file="$(arg kinematics_parameters_file)"
+    ur_type="$(arg ur_type)"
+    robot_ip="$(arg robot_ip)"
+    script_filename="$(arg ur_script_filename)"
+    input_recipe_filename="$(arg ur_input_recipe_filename)"
+    output_recipe_filename="$(arg ur_output_recipe_filename)"
+    transmission_hw_interface="$(arg transmission_hw_interface)"
+    use_mock_hardware="$(arg use_mock_hardware)"
+    mock_sensor_commands="$(arg mock_sensor_commands)"
+    headless_mode="$(arg headless_mode)"
+  />
+</robot>

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install ROS 2 Jazzy + Gazebo Harmonic host dependencies for simple_ur_cell
+# Install ROS 2 Jazzy host dependencies for simple_ur_cell (the simulation is in simple_ur_cell_gz_sim)
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -24,31 +24,29 @@ if [[ ! -d "${WS_DIR}/src/example_table_description" || ! -d "${WS_DIR}/src/schu
   vcs import "${WS_DIR}/src" < "${REPO_DIR}/dependencies.repos"
 fi
 
-# 2. Install apt packages for Gazebo Harmonic, UR5e simulation/driver, RealSense D435i meshes, and MoveIt 2
-echo "[simple_ur_cell] Installing ROS 2 Jazzy + Gazebo Harmonic apt packages..."
+# 2. Install apt packages for the UR5e driver and controllers, RealSense D435i meshes, and MoveIt 2
+echo "[simple_ur_cell] Installing ROS 2 Jazzy apt packages..."
 sudo apt-get update
 sudo apt-get install -y \
   python3-colcon-common-extensions \
   python3-rosdep \
   python3-vcstool \
   ros-jazzy-controller-manager \
+  ros-jazzy-effort-controllers \
   ros-jazzy-force-torque-sensor-broadcaster \
-  ros-jazzy-gz-ros2-control \
   ros-jazzy-joint-state-broadcaster \
   ros-jazzy-joint-state-publisher-gui \
   ros-jazzy-joint-trajectory-controller \
   ros-jazzy-moveit \
+  ros-jazzy-pose-broadcaster \
   ros-jazzy-position-controllers \
   ros-jazzy-realsense2-description \
   ros-jazzy-robot-state-publisher \
-  ros-jazzy-ros-gz-bridge \
-  ros-jazzy-ros-gz-sim \
   ros-jazzy-rviz2 \
   ros-jazzy-ur-client-library \
   ros-jazzy-ur-controllers \
   ros-jazzy-ur-description \
   ros-jazzy-ur-robot-driver \
-  ros-jazzy-ur-simulation-gz \
   ros-jazzy-velocity-controllers \
   ros-jazzy-xacro
 
@@ -68,6 +66,6 @@ rosdep install \
 echo "[simple_ur_cell] Host dependencies installed successfully."
 echo "Next steps:"
 echo "  cd ${WS_DIR}"
-echo "  colcon build --symlink-install --packages-up-to simple_ur_cell_bringup simple_ur_cell_gazebo simple_ur_cell_moveit_config"
+echo "  colcon build --symlink-install --packages-up-to simple_ur_cell_bringup simple_ur_cell_moveit_config"
 echo "  source install/setup.bash"
-echo "  ros2 launch simple_ur_cell_gazebo start_cell_gazebo.launch.py"
+echo "  ros2 launch simple_ur_cell_bringup start_cell.launch.py use_mock_hardware:=true"
