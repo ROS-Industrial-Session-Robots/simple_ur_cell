@@ -42,4 +42,5 @@ services:
     command: >
       ros2 launch simple_ur_cell_gazebo start_cell_real_mock.launch.py
       use_mock_hardware:=true
+      use_tool_changer:=true
       launch_rviz:=false
