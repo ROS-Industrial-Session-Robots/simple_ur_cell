@@ -9,5 +9,5 @@ repositories:
     version: main
   automatic_tool_changer_description:
     type: git
-    url: git@gitlab.cc-asp.fraunhofer.de:ipa326/ai-matters-services/automatic-tool-changer/automatic_tool_changer_description.git
+    url: git@github.com:326-group/automatic_tool_changer_description.git
     version: main
