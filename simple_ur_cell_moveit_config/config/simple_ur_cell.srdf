@@ -1,73 +1,146 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!--This does not replace URDF, and is not an extension of URDF.
-    This is a format for representing semantic information about the robot structure.
-    A URDF file must exist for this robot as well, where the joints and the links that are referenced are defined
+<!--
+    Semantic Robot Description Format (SRDF) for simple_ur_cell
+    Equipped with Schunk EGU 50 gripper (gripper_type:=egu50) and 3x RealSense D435i cameras + structural supports.
 -->
 <robot name="simple_ur_cell">
-    <!--GROUPS: Representation of a set of joints and links. This can be useful for specifying DOF to plan for, defining arms, end effectors, etc-->
-    <!--LINKS: When a link is specified, the parent joint of that link (if it exists) is automatically included-->
-    <!--JOINTS: When a joint is specified, the child link of that joint (which will always exist) is automatically included-->
-    <!--CHAINS: When a chain is specified, all the links along the chain (including endpoints) are included in the group. Additionally, all the joints that are parents to included links are also included. This means that joints along the chain and the parent joint of the base link are included in the group-->
-    <!--SUBGROUPS: Groups can also be formed by referencing to already defined group names-->
+    <!-- 1. PLANNING GROUPS -->
+    <!-- Chain only: Tesseract rejects a group that mixes <joint> and <chain> entries.
+         The chain covers the same six UR joints for MoveIt. -->
     <group name="ur_arm">
-        <joint name="shoulder_pan_joint"/>
-        <joint name="shoulder_lift_joint"/>
-        <joint name="elbow_joint"/>
-        <joint name="wrist_1_joint"/>
-        <joint name="wrist_2_joint"/>
-        <joint name="wrist_3_joint"/>
+        <chain base_link="base_link" tip_link="egu50_tool0"/>
     </group>
+
     <group name="gripper">
-        <link name="egp64_base_link"/>
-        <link name="egp64_left_finger"/>
-        <link name="egp64_right_finger"/>
+        <joint name="egu50_joint"/>
     </group>
-    <!--GROUP STATES: Purpose: Define a named state for a particular group, in terms of joint values. This is useful to define states like 'folded arms'-->
+
+    <!-- 2. END EFFECTOR -->
+    <end_effector name="egu50_hand" parent_link="egu50_base_link" group="gripper" parent_group="ur_arm"/>
+
+    <!-- 3. NAMED GROUP STATES -->
+    <group_state name="open" group="gripper">
+        <joint name="egu50_joint" value="0.0"/>
+    </group_state>
+    <group_state name="closed" group="gripper">
+        <joint name="egu50_joint" value="0.051"/>
+    </group_state>
+    <group_state name="home" group="ur_arm">
+        <joint name="shoulder_pan_joint" value="0"/>
+        <joint name="shoulder_lift_joint" value="-1.5708"/>
+        <joint name="elbow_joint" value="1.5708"/>
+        <joint name="wrist_1_joint" value="-1.5708"/>
+        <joint name="wrist_2_joint" value="-1.5708"/>
+        <joint name="wrist_3_joint" value="0"/>
+    </group_state>
     <group_state name="UP" group="ur_arm">
         <joint name="elbow_joint" value="0"/>
-        <joint name="shoulder_lift_joint" value="-1.57"/>
+        <joint name="shoulder_lift_joint" value="-1.5708"/>
         <joint name="shoulder_pan_joint" value="0"/>
-        <joint name="wrist_1_joint" value="0"/>
+        <joint name="wrist_1_joint" value="-1.5708"/>
         <joint name="wrist_2_joint" value="0"/>
         <joint name="wrist_3_joint" value="0"/>
     </group_state>
-    <group_state name="EGYPT" group="ur_arm">
-        <joint name="elbow_joint" value="1.57"/>
-        <joint name="shoulder_lift_joint" value="-1.57"/>
-        <joint name="shoulder_pan_joint" value="0"/>
-        <joint name="wrist_1_joint" value="0"/>
-        <joint name="wrist_2_joint" value="0"/>
+    <group_state name="park_side" group="ur_arm">
+        <joint name="shoulder_pan_joint" value="1.5708"/>
+        <joint name="shoulder_lift_joint" value="-1.5708"/>
+        <joint name="elbow_joint" value="1.5708"/>
+        <joint name="wrist_1_joint" value="-1.5708"/>
+        <joint name="wrist_2_joint" value="-1.5708"/>
         <joint name="wrist_3_joint" value="0"/>
     </group_state>
-    <group_state name="close" group="gripper">
-        <joint name="egp64_joint" value="0"/>
-    </group_state>
-    <group_state name="open" group="gripper">
-        <joint name="egp64_joint" value="0.01"/>
-    </group_state>
-    <!--END EFFECTOR: Purpose: Represent information about an end effector.-->
-    <end_effector name="egp64_gripper" parent_link="gripper_mount" group="gripper"/>
-    <!--DISABLE COLLISIONS: By default it is assumed that any link of the robot could potentially come into collision with any other link in the robot. This tag disables collision checking between a specified pair of links. -->
+
+    <!-- 3. DISABLE COLLISIONS: UR5e ARM -->
     <disable_collisions link1="base_link_inertia" link2="shoulder_link" reason="Adjacent"/>
-    <disable_collisions link1="base_link_inertia" link2="table" reason="Adjacent"/>
-    <disable_collisions link1="egp64_base_link" link2="egp64_left_finger" reason="Adjacent"/>
-    <disable_collisions link1="egp64_base_link" link2="egp64_right_finger" reason="Adjacent"/>
-    <disable_collisions link1="egp64_base_link" link2="wrist_1_link" reason="Never"/>
-    <disable_collisions link1="egp64_base_link" link2="wrist_2_link" reason="Never"/>
-    <disable_collisions link1="egp64_base_link" link2="wrist_3_link" reason="Adjacent"/>
-    <disable_collisions link1="egp64_left_finger" link2="egp64_right_finger" reason="Never"/>
-    <disable_collisions link1="egp64_left_finger" link2="wrist_1_link" reason="Never"/>
-    <disable_collisions link1="egp64_left_finger" link2="wrist_2_link" reason="Never"/>
-    <disable_collisions link1="egp64_left_finger" link2="wrist_3_link" reason="Never"/>
-    <disable_collisions link1="egp64_right_finger" link2="wrist_1_link" reason="Never"/>
-    <disable_collisions link1="egp64_right_finger" link2="wrist_2_link" reason="Never"/>
-    <disable_collisions link1="egp64_right_finger" link2="wrist_3_link" reason="Never"/>
+    <disable_collisions link1="shoulder_link" link2="upper_arm_link" reason="Adjacent"/>
     <disable_collisions link1="forearm_link" link2="upper_arm_link" reason="Adjacent"/>
     <disable_collisions link1="forearm_link" link2="wrist_1_link" reason="Adjacent"/>
     <disable_collisions link1="forearm_link" link2="wrist_2_link" reason="Never"/>
-    <disable_collisions link1="shoulder_link" link2="table" reason="Never"/>
-    <disable_collisions link1="shoulder_link" link2="upper_arm_link" reason="Adjacent"/>
     <disable_collisions link1="wrist_1_link" link2="wrist_2_link" reason="Adjacent"/>
     <disable_collisions link1="wrist_1_link" link2="wrist_3_link" reason="Never"/>
     <disable_collisions link1="wrist_2_link" link2="wrist_3_link" reason="Adjacent"/>
+
+    <!-- 4. DISABLE COLLISIONS: TABLE & STATIC CAMERA SUPPORTS -->
+    <disable_collisions link1="base_link_inertia" link2="table" reason="Adjacent"/>
+    <disable_collisions link1="shoulder_link" link2="table" reason="Never"/>
+    <disable_collisions link1="table" link2="lamp_support_post_1" reason="Adjacent"/>
+    <disable_collisions link1="table" link2="lamp_support_post_2" reason="Adjacent"/>
+    <disable_collisions link1="table" link2="lamp_support_crossbar" reason="Never"/>
+    <disable_collisions link1="table" link2="camera_1_support_post" reason="Adjacent"/>
+    <disable_collisions link1="table" link2="camera_1_support_arm" reason="Never"/>
+    <disable_collisions link1="table" link2="camera_1_link" reason="Never"/>
+    <disable_collisions link1="table" link2="camera_3_link" reason="Never"/>
+
+    <disable_collisions link1="lamp_support_post_1" link2="lamp_support_post_2" reason="Never"/>
+    <disable_collisions link1="lamp_support_post_1" link2="lamp_support_crossbar" reason="Adjacent"/>
+    <disable_collisions link1="lamp_support_post_2" link2="lamp_support_crossbar" reason="Adjacent"/>
+    <disable_collisions link1="lamp_support_post_1" link2="camera_1_support_post" reason="Never"/>
+    <disable_collisions link1="lamp_support_post_1" link2="camera_1_support_arm" reason="Never"/>
+    <disable_collisions link1="lamp_support_post_2" link2="camera_1_support_post" reason="Never"/>
+    <disable_collisions link1="lamp_support_post_2" link2="camera_1_support_arm" reason="Never"/>
+    <disable_collisions link1="lamp_support_crossbar" link2="camera_1_support_post" reason="Never"/>
+    <disable_collisions link1="lamp_support_crossbar" link2="camera_1_support_arm" reason="Never"/>
+    <disable_collisions link1="camera_1_support_post" link2="camera_1_support_arm" reason="Adjacent"/>
+
+    <disable_collisions link1="base_link_inertia" link2="lamp_support_post_1" reason="Never"/>
+    <disable_collisions link1="base_link_inertia" link2="lamp_support_post_2" reason="Never"/>
+    <disable_collisions link1="base_link_inertia" link2="lamp_support_crossbar" reason="Never"/>
+    <disable_collisions link1="base_link_inertia" link2="camera_1_support_post" reason="Never"/>
+    <disable_collisions link1="base_link_inertia" link2="camera_1_support_arm" reason="Never"/>
+    <disable_collisions link1="base_link_inertia" link2="camera_1_link" reason="Never"/>
+    <disable_collisions link1="base_link_inertia" link2="camera_3_link" reason="Never"/>
+    <disable_collisions link1="shoulder_link" link2="lamp_support_post_1" reason="Never"/>
+    <disable_collisions link1="shoulder_link" link2="lamp_support_post_2" reason="Never"/>
+    <disable_collisions link1="shoulder_link" link2="lamp_support_crossbar" reason="Never"/>
+    <disable_collisions link1="shoulder_link" link2="camera_1_support_post" reason="Never"/>
+    <disable_collisions link1="shoulder_link" link2="camera_1_support_arm" reason="Never"/>
+    <disable_collisions link1="shoulder_link" link2="camera_1_link" reason="Never"/>
+    <disable_collisions link1="shoulder_link" link2="camera_3_link" reason="Never"/>
+
+    <disable_collisions link1="camera_1_link" link2="camera_1_support_arm" reason="Adjacent"/>
+    <disable_collisions link1="camera_1_link" link2="camera_1_support_post" reason="Never"/>
+    <disable_collisions link1="camera_1_link" link2="camera_3_link" reason="Never"/>
+    <disable_collisions link1="camera_1_link" link2="lamp_support_post_1" reason="Never"/>
+    <disable_collisions link1="camera_1_link" link2="lamp_support_post_2" reason="Never"/>
+    <disable_collisions link1="camera_1_link" link2="lamp_support_crossbar" reason="Never"/>
+    <disable_collisions link1="camera_3_link" link2="lamp_support_post_1" reason="Adjacent"/>
+    <disable_collisions link1="camera_3_link" link2="lamp_support_post_2" reason="Never"/>
+    <disable_collisions link1="camera_3_link" link2="lamp_support_crossbar" reason="Adjacent"/>
+    <disable_collisions link1="camera_3_link" link2="camera_1_support_post" reason="Never"/>
+    <disable_collisions link1="camera_3_link" link2="camera_1_support_arm" reason="Never"/>
+
+    <!-- 5. DISABLE COLLISIONS: WRIST FLANGE ADAPTOR & WRIST CAMERA 2 -->
+    <disable_collisions link1="realsense_flange_adaptor_v2_link" link2="wrist_2_link" reason="Never"/>
+    <disable_collisions link1="realsense_flange_adaptor_v2_link" link2="wrist_3_link" reason="Adjacent"/>
+    <disable_collisions link1="realsense_flange_adaptor_v2_link" link2="camera_2_link" reason="Adjacent"/>
+    <disable_collisions link1="realsense_flange_adaptor_v2_link" link2="camera_2_usb_plug" reason="Adjacent"/>
+
+    <disable_collisions link1="camera_2_link" link2="camera_2_usb_plug" reason="Adjacent"/>
+    <disable_collisions link1="camera_2_link" link2="wrist_2_link" reason="Never"/>
+    <disable_collisions link1="camera_2_link" link2="wrist_3_link" reason="Adjacent"/>
+
+    <disable_collisions link1="camera_2_usb_plug" link2="wrist_2_link" reason="Never"/>
+    <disable_collisions link1="camera_2_usb_plug" link2="wrist_3_link" reason="Adjacent"/>
+
+    <!-- 6. DISABLE COLLISIONS: SCHUNK EGU 50 GRIPPER WITH CUSTOM 10.5 CM BLOCK FINGERS -->
+    <disable_collisions link1="egu50_base_link" link2="wrist_1_link" reason="Never"/>
+    <disable_collisions link1="egu50_base_link" link2="wrist_2_link" reason="Never"/>
+    <disable_collisions link1="egu50_base_link" link2="wrist_3_link" reason="Adjacent"/>
+    <disable_collisions link1="egu50_base_link" link2="realsense_flange_adaptor_v2_link" reason="Adjacent"/>
+    <disable_collisions link1="egu50_base_link" link2="camera_2_link" reason="Never"/>
+    <disable_collisions link1="egu50_base_link" link2="camera_2_usb_plug" reason="Never"/>
+
+    <disable_collisions link1="egu50_jaw_right" link2="egu50_base_link" reason="Adjacent"/>
+    <disable_collisions link1="egu50_jaw_right" link2="wrist_3_link" reason="Never"/>
+    <disable_collisions link1="egu50_jaw_right" link2="realsense_flange_adaptor_v2_link" reason="Never"/>
+    <disable_collisions link1="egu50_jaw_right" link2="camera_2_link" reason="Never"/>
+    <disable_collisions link1="egu50_jaw_right" link2="camera_2_usb_plug" reason="Never"/>
+
+    <disable_collisions link1="egu50_jaw_left" link2="egu50_base_link" reason="Adjacent"/>
+    <disable_collisions link1="egu50_jaw_left" link2="wrist_3_link" reason="Never"/>
+    <disable_collisions link1="egu50_jaw_left" link2="realsense_flange_adaptor_v2_link" reason="Never"/>
+    <disable_collisions link1="egu50_jaw_left" link2="camera_2_link" reason="Never"/>
+    <disable_collisions link1="egu50_jaw_left" link2="camera_2_usb_plug" reason="Never"/>
+
+    <disable_collisions link1="egu50_jaw_right" link2="egu50_jaw_left" reason="Never"/>
 </robot>

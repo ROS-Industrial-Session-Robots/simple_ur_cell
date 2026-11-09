@@ -1,0 +1,155 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+  <!--
+    Schunk EGU 50 parallel electric gripper with custom 10.5 cm rectangular block fingers.
+    - Base link - official Schunk EGU 50 housing mesh.
+    - Custom fingers - 40 mm (width) x 15 mm (thickness) x 105 mm (height) basic blocks.
+    - Stroke - 0.0 m (fully open, 125.6 mm fingertip gap) to 0.051 m (fully closed, 23.6 mm gap).
+    - TCP (egu50_tool0 / egu50_tcp) - Z = 0.178 m from egu50_base_link
+      (10 mm recessed inside the 105 mm fingertips for centered object gripping).
+  -->
+  <xacro:macro name="schunk-egu50-block-fingers" params="parent_link *origin prefix:='' use_mimic:=true">
+    <joint name="${prefix}schunk_egu50_mount_joint" type="fixed">
+      <xacro:insert_block name="origin"/>
+      <parent link="${parent_link}"/>
+      <child link="${prefix}egu50_base_link"/>
+    </joint>
+
+    <link name="${prefix}egu50_base_link">
+      <inertial>
+        <origin xyz="8.9551e-07 0.038777 -0.00020445" rpy="0 0 0"/>
+        <mass value="0.66175"/>
+        <inertia ixx="0.0011419" ixy="1.3933e-10" ixz="1.8984e-07" iyy="0.0010948" iyz="3.0478e-07" izz="0.00061774"/>
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="package://schunk_gripper_description/meshes/egu50/egu50_base_link.STL"/>
+        </geometry>
+        <material name="egu50_base_link_material">
+          <color rgba="0.75686 0.76863 0.75294 1.0"/>
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0 0.009 0.04125" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.072 0.140 0.0825"/>
+        </geometry>
+      </collision>
+    </link>
+
+    <!-- Right Jaw - Carrier + 10.5 cm (0.105 m) block finger -->
+    <link name="${prefix}egu50_jaw_right">
+      <inertial>
+        <origin xyz="0.0748 0.0525 0.01258" rpy="0 0 0"/>
+        <mass value="0.18"/>
+        <inertia ixx="0.000189" ixy="0.0" ixz="0.0" iyy="0.000027" iyz="0.0" izz="0.000189"/>
+      </inertial>
+      <!-- Base slider carrier connection -->
+      <visual>
+        <origin xyz="0.03115 -0.00245 0.0" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.0723 0.0209 0.015"/>
+        </geometry>
+        <material name="dark_gray">
+          <color rgba="0.25 0.25 0.25 1.0"/>
+        </material>
+      </visual>
+      <!-- Custom 10.5 cm block finger - 15 mm thickness (X_j), 105 mm height (Y_j), 40 mm width (Z_j) -->
+      <visual>
+        <origin xyz="0.0748 0.0525 0.01258" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.015 0.105 0.040"/>
+        </geometry>
+        <material name="finger_black">
+          <color rgba="0.12 0.12 0.12 1.0"/>
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="0.0748 0.0525 0.01258" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.015 0.105 0.040"/>
+        </geometry>
+      </collision>
+    </link>
+
+    <joint name="${prefix}egu50_joint" type="prismatic">
+      <origin xyz="-0.01258 -0.0045 0.083" rpy="1.5708 0 1.5708"/>
+      <parent link="${prefix}egu50_base_link"/>
+      <child link="${prefix}egu50_jaw_right"/>
+      <axis xyz="-1 0 0"/>
+      <limit lower="0.0" upper="0.051" effort="100.0" velocity="0.1"/>
+      <dynamics damping="1.0" friction="0.1"/>
+    </joint>
+
+    <!-- Left Jaw - Carrier + 10.5 cm (0.105 m) block finger -->
+    <link name="${prefix}egu50_jaw_left">
+      <inertial>
+        <origin xyz="-0.0658 0.0525 0.01258" rpy="0 0 0"/>
+        <mass value="0.18"/>
+        <inertia ixx="0.000189" ixy="0.0" ixz="0.0" iyy="0.000027" iyz="0.0" izz="0.000189"/>
+      </inertial>
+      <!-- Base slider carrier connection -->
+      <visual>
+        <origin xyz="-0.02215 -0.00245 0.0" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.0723 0.0209 0.015"/>
+        </geometry>
+        <material name="dark_gray">
+          <color rgba="0.25 0.25 0.25 1.0"/>
+        </material>
+      </visual>
+      <!-- Custom 10.5 cm block finger - 15 mm thickness (X_j), 105 mm height (Y_j), 40 mm width (Z_j) -->
+      <visual>
+        <origin xyz="-0.0658 0.0525 0.01258" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.015 0.105 0.040"/>
+        </geometry>
+        <material name="finger_black">
+          <color rgba="0.12 0.12 0.12 1.0"/>
+        </material>
+      </visual>
+      <collision>
+        <origin xyz="-0.0658 0.0525 0.01258" rpy="0 0 0"/>
+        <geometry>
+          <box size="0.015 0.105 0.040"/>
+        </geometry>
+      </collision>
+    </link>
+
+    <xacro:if value="${use_mimic}">
+      <joint name="${prefix}egu50_joint_mimic" type="prismatic">
+        <origin xyz="-0.01258 -0.0045 0.083" rpy="1.5708 0 1.5708"/>
+        <parent link="${prefix}egu50_base_link"/>
+        <child link="${prefix}egu50_jaw_left"/>
+        <axis xyz="-1 0 0"/>
+        <limit lower="-0.051" upper="0.0" effort="100.0" velocity="0.1"/>
+        <mimic joint="${prefix}egu50_joint" multiplier="-1.0" offset="0.0"/>
+        <dynamics damping="1.0" friction="0.1"/>
+      </joint>
+    </xacro:if>
+    <xacro:unless value="${use_mimic}">
+      <joint name="${prefix}egu50_joint_mimic" type="fixed">
+        <origin xyz="-0.01258 -0.0045 0.083" rpy="1.5708 0 1.5708"/>
+        <parent link="${prefix}egu50_base_link"/>
+        <child link="${prefix}egu50_jaw_left"/>
+      </joint>
+    </xacro:unless>
+
+    <!-- Tool Center Point (TCP / tool0) centered between fingertips, recessed 10 mm inside the 10.5 cm fingers -->
+    <link name="${prefix}egu50_tool0"/>
+    <joint name="${prefix}egu50_tool0_joint" type="fixed">
+      <origin xyz="0.0 0.0 0.178" rpy="0 0 0"/>
+      <parent link="${prefix}egu50_base_link"/>
+      <child link="${prefix}egu50_tool0"/>
+    </joint>
+
+    <!-- TCP frame alias for compatibility with embodied_ai_cell naming -->
+    <link name="${prefix}egu50_tcp"/>
+    <joint name="${prefix}egu50_tcp_joint" type="fixed">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <parent link="${prefix}egu50_tool0"/>
+      <child link="${prefix}egu50_tcp"/>
+    </joint>
+  </xacro:macro>
+</robot>

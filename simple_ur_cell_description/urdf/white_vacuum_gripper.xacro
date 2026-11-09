@@ -1,0 +1,58 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+  <xacro:macro name="white_vacuum_gripper" params="parent_link prefix:='' *origin">
+    <link name="${prefix}white_vacuum_link">
+      <inertial>
+        <origin xyz="0 0 0.075" rpy="0 0 0"/>
+        <mass value="0.18"/>
+        <inertia ixx="0.00042" ixy="0.0" ixz="0.0" iyy="0.00042" iyz="0.0" izz="0.00010"/>
+      </inertial>
+
+      <!-- Main 3D-printed vacuum gripper body (z = -0.003 .. +0.150 m) -->
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="package://simple_ur_cell_description/meshes/end_effectors/white_vacuum.STL" scale="0.001 0.001 0.001"/>
+        </geometry>
+        <material name="white"/>
+      </visual>
+
+      <!-- Silicone suction bellows tip extending from z = 0.150 m to tool0 at z = 0.163 m -->
+      <visual>
+        <origin xyz="0 0 0.1565" rpy="0 0 0"/>
+        <geometry>
+          <cylinder radius="0.012" length="0.013"/>
+        </geometry>
+        <material name="dark_rubber"/>
+      </visual>
+
+      <collision>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="package://simple_ur_cell_description/meshes/end_effectors/white_vacuum.STL" scale="0.001 0.001 0.001"/>
+        </geometry>
+      </collision>
+
+      <collision>
+        <origin xyz="0 0 0.1565" rpy="0 0 0"/>
+        <geometry>
+          <cylinder radius="0.012" length="0.013"/>
+        </geometry>
+      </collision>
+    </link>
+
+    <joint name="${prefix}white_vacuum_mount_joint" type="fixed">
+      <parent link="${parent_link}"/>
+      <child link="${prefix}white_vacuum_link"/>
+      <xacro:insert_block name="origin"/>
+    </joint>
+
+    <!-- Suction TCP frame matching embodied_ai_cell -->
+    <link name="${prefix}white_vacuum_tool0"/>
+    <joint name="${prefix}white_vacuum_tool0_joint" type="fixed">
+      <parent link="${prefix}white_vacuum_link"/>
+      <child link="${prefix}white_vacuum_tool0"/>
+      <origin xyz="0 0 0.163" rpy="0 0 0"/>
+    </joint>
+  </xacro:macro>
+</robot>

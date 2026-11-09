@@ -7,3 +7,7 @@ repositories:
     type: git
     url: git@github.com:ISW-IPA-Collaboration/schunk_gripper_description.git
     version: main
+  automatic_tool_changer_description:
+    type: git
+    url: git@github.com:326-group/automatic_tool_changer_description.git
+    version: main

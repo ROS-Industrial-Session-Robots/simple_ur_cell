@@ -1,20 +1,18 @@
-# This config file is used by ros2_control
+# This config file is used by MoveIt's standalone fake-hardware demo.launch.py
 controller_manager:
   ros__parameters:
     update_rate: 100  # Hz
 
-    ur_arm_controller:
+    scaled_joint_trajectory_controller:
       type: joint_trajectory_controller/JointTrajectoryController
 
-
-    gripper_controller:
-      type: joint_trajectory_controller/JointTrajectoryController
-
+    egu50_gripper_controller:
+      type: position_controllers/GripperActionController
 
     joint_state_broadcaster:
       type: joint_state_broadcaster/JointStateBroadcaster
 
-ur_arm_controller:
+scaled_joint_trajectory_controller:
   ros__parameters:
     joints:
       - shoulder_pan_joint
@@ -28,12 +26,7 @@ ur_arm_controller:
     state_interfaces:
       - position
       - velocity
-gripper_controller:
+
+egu50_gripper_controller:
   ros__parameters:
-    joints:
-      - egp64_joint
-    command_interfaces:
-      - position
-    state_interfaces:
-      - position
-      - velocity
+    joint: egu50_joint

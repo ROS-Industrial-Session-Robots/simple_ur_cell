@@ -1,125 +1,78 @@
 # Simple UR Cell
 
-A compact ROS 2 workcell model consisting of a table, a Universal Robots arm,
-and a Schunk gripper. The repository includes both a reusable robot-description
-package and a MoveIt 2 configuration for motion-planning experiments.
+A modular ROS 2 Jazzy workcell description with bringup for the real robot and ros2_control mock hardware:
+- A Universal Robots **UR5e** manipulator mounted on `example_table` (`z = 0.84 m`).
+- The **Schunk EGU 50 parallel electric gripper** with custom **10.5 cm rectangular block fingers** (40 mm width × 15 mm thickness × 105 mm height, TCP frame `egu50_tool0` at `0.178 m` from the gripper base) mounted via the 5 mm wrist flange adaptor (with `white_vacuum` and `egp64` still selectable via `gripper_type`), optionally on the **automatic tool changer** (`use_tool_changer:=true`).
+- **Three Intel RealSense D435i RGB-D cameras** (`camera_1` side/angled, `camera_2` wrist-mounted, `camera_3` overhead) plus aluminum gantry/support structures from `embodied_ai_cell`.
+
+The Gazebo Harmonic simulation of this cell lives in [`simple_ur_cell_gz_sim`](https://github.com/326-group/simple_ur_cell_gz_sim).
 
 ## Packages
 
 | Package | Purpose |
 | --- | --- |
-| `simple_ur_cell_description` | Xacro model, RViz configuration, and a launch file for inspecting the workcell. |
-| `simple_ur_cell_moveit_config` | MoveIt 2 planning, kinematics, controller, and RViz configuration for the default UR5e/Schunk EGP64 cell. |
+| `simple_ur_cell_description` | Xacro robot/cell description, Schunk EGU 50 block fingers macro, multi-camera macros, meshes, and RViz view launch file. No simulator or driver dependency. |
+| `simple_ur_cell_bringup` | Real UR robot or ros2_control mock hardware: controlled URDF, UR driver, `robot_state_publisher` and controllers (`start_cell.launch.py`). |
+| `simple_ur_cell_moveit_config` | MoveIt 2 SRDF, kinematics, joint limits, and controller configuration for the UR5e + `egu50` + 3-camera cell. |
 
-The description package reuses models from:
+---
 
-- [`ur_description`](https://github.com/UniversalRobots/Universal_Robots_ROS2_Description)
-- [`example_table_description`](https://github.com/ISW-IPA-Collaboration/example_table_description)
-- [`schunk_gripper_description`](https://github.com/ISW-IPA-Collaboration/schunk_gripper_description)
+## Option A: Native Ubuntu 24.04 + ROS 2 Jazzy Setup
 
-The two project-specific description repositories are listed in
-[`dependencies.repos`](dependencies.repos). ROS packages available through the
-ROS distribution, including `ur_description` and MoveIt 2, are installed with
-`rosdep`.
+### 1. Install dependencies & build
 
-## Installation
-
-The commands below assume ROS 2 Jazzy is installed. Replace `jazzy` with your
-ROS distribution if you use another supported release.
-
-Create a workspace and clone this repository:
+From the workspace root (e.g., `/home/adm-esa/ros_i_ws`):
 
 ```bash
+# Install required ROS 2 Jazzy apt packages & import VCS repos
+./src/simple_ur_cell/scripts/install_host_deps.sh
+
+# Build the cell description, bringup, and MoveIt config packages
 source /opt/ros/jazzy/setup.bash
+colcon build --symlink-install \
+  --packages-up-to simple_ur_cell_bringup simple_ur_cell_moveit_config
 
-mkdir -p ~/simple_ur_cell_ws/src
-cd ~/simple_ur_cell_ws
-git clone git@github.com:ISW-IPA-Collaboration/simple_ur_cell.git src/simple_ur_cell
-```
-
-Import the source dependencies:
-
-```bash
-vcs import src < src/simple_ur_cell/dependencies.repos
-```
-
-Install the remaining dependencies and build the workspace:
-
-```bash
-rosdep update
-rosdep install --from-paths src --ignore-src --rosdistro jazzy -r -y
-
-colcon build --symlink-install
 source install/setup.bash
 ```
 
-Source `install/setup.bash` in every new terminal before launching a package.
-
-## View the workcell in RViz
-
-Launch the default UR5e with a Schunk EGP64 gripper:
+### 2. Inspect URDF Only or MoveIt Fake Hardware
 
 ```bash
+# Inspect URDF in RViz (supports gripper_type:=white_vacuum|egp64|egu50, enable_cameras:=true|false)
 ros2 launch simple_ur_cell_description view_cell.launch.py
-```
 
-The description launch file accepts the following arguments:
-
-| Argument | Default | Values / meaning |
-| --- | --- | --- |
-| `ur_type` | `ur5e` | `ur3`, `ur3e`, `ur5`, `ur5e`, `ur10`, `ur10e`, `ur16e`, `ur20`, or `ur30` |
-| `gripper_type` | `egp64` | `egp64` or `egu50` |
-| `gripper_rotation` | `0.0` | Gripper rotation at the robot flange, in radians |
-| `tf_prefix` | empty | Optional prefix for robot and gripper frame names |
-
-For example:
-
-```bash
-ros2 launch simple_ur_cell_description view_cell.launch.py \
-  ur_type:=ur10e \
-  gripper_type:=egu50 \
-  gripper_rotation:=1.5708 \
-  tf_prefix:=cell_1_
-```
-
-## Run the MoveIt demo
-
-Start the self-contained MoveIt demo with fake hardware:
-
-```bash
+# Standalone MoveIt 2 demo with mock ros2_control hardware
 ros2 launch simple_ur_cell_moveit_config demo.launch.py
 ```
 
-The supplied MoveIt configuration targets the default UR5e and EGP64 model.
-It provides the `ur_arm` and `gripper` planning groups and named arm and gripper
-states. Changing the robot or gripper in the description does not automatically
-regenerate the corresponding SRDF, kinematics, joint limits, or collision
-configuration.
+### 3. Real Robot or ros2_control Mock Hardware
 
-## Repository layout
+```bash
+# Mock hardware (no robot needed)
+ros2 launch simple_ur_cell_bringup start_cell.launch.py use_mock_hardware:=true use_tool_changer:=true
 
-```text
-simple_ur_cell/
-├── dependencies.repos
-├── simple_ur_cell_description/
-│   ├── launch/
-│   ├── rviz/
-│   └── urdf/
-└── simple_ur_cell_moveit_config/
-    ├── config/
-    └── launch/
+# Real robot (External Control URCap running on the pendant, or headless_mode:=true)
+ros2 launch simple_ur_cell_bringup start_cell.launch.py robot_ip:=<robot ip> use_tool_changer:=true
 ```
 
-## Troubleshooting
+---
 
-- If ROS cannot find a package, source both `/opt/ros/<distro>/setup.bash` and
-  the workspace's `install/setup.bash`.
-- If a Xacro dependency is missing, rerun the `vcs import` and `rosdep install`
-  commands from the workspace root.
-- If the workspace was built for a different ROS distribution, use a clean
-  workspace build before switching distributions.
+## Option B: Docker Compose Execution
+
+Headless real robot or mock hardware (do not run them together, nor with the simulation):
+
+```bash
+cd src/simple_ur_cell/docker
+docker compose build   # forwards the SSH agent for the git@ dependencies (ssh-add first)
+
+docker compose up -d simple_ur_cell_mock
+ROBOT_IP=<robot ip> docker compose up -d simple_ur_cell_real   # HEADLESS_MODE=true to skip the URCap
+```
+
+The containers use `network_mode: host` and `ipc: host` so external ROS 2 Jazzy / RosTooling planning and perception containers on the same host share DDS topics and services seamlessly.
+
+---
 
 ## License
 
-Licensing information is declared in each package's `package.xml`. The
-description package also includes its BSD 3-Clause [`LICENSE`](simple_ur_cell_description/LICENSE).
+BSD 3-Clause — see [`LICENSE`](simple_ur_cell_description/LICENSE).
