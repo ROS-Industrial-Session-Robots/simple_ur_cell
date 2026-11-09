@@ -6,5 +6,5 @@
      and ROS would then try to parse it as YAML. -->
 <robot name="simple_ur_cell" xmlns:xacro="http://ros.org/wiki/xacro">
   <xacro:arg name="use_tool_changer" default="true"/>
-  <xacro:include filename="$(find simple_ur_cell_gazebo)/urdf/simple_ur_cell_controlled.urdf.xacro"/>
+  <xacro:include filename="$(find simple_ur_cell_description)/urdf/simple_ur_cell_controlled.urdf.xacro"/>
 </robot>

@@ -39,7 +39,7 @@ RUN --mount=type=ssh \
 
 RUN source /opt/ros/jazzy/setup.bash && \
     colcon build --symlink-install \
-      --packages-up-to simple_ur_cell_gazebo simple_ur_cell_moveit_config
+      --packages-up-to simple_ur_cell_bringup simple_ur_cell_gazebo simple_ur_cell_moveit_config
 
 COPY docker/entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh

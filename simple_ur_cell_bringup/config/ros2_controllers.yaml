@@ -1,9 +1,10 @@
 ---
 # Controllers for the REAL robot (and ros2_control mock hardware), used by
-# start_cell_real_mock.launch.py. Copied from embodied_ai_cell (embodied_ai_cell_control/config/
+# start_cell.launch.py. Copied from embodied_ai_cell (embodied_ai_cell_control/config/
 # ros2_controllers.yaml, commit 80540ab), plus gravity_update_controller and twist_controller,
 # which ur_robot_driver 3.9's ur_control.launch.py spawns, and the upstream speed scaling
-# interface for scaled_joint_trajectory_controller. Gazebo uses ros2_controllers.yaml.
+# interface for scaled_joint_trajectory_controller. Gazebo uses
+# simple_ur_cell_gazebo/config/ros2_controllers.yaml.
 controller_manager:
   ros__parameters:
     joint_state_broadcaster:

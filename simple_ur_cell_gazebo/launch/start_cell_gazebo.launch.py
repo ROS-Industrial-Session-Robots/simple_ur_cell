@@ -124,7 +124,7 @@ def _launch_setup(context, *_args, **_kwargs):
     use_tool_changer = LaunchConfiguration("use_tool_changer").perform(context).lower() == "true"
     description_file = PathJoinSubstitution(
         [
-            FindPackageShare("simple_ur_cell_gazebo"),
+            FindPackageShare("simple_ur_cell_description"),
             "urdf",
             "simple_ur_cell_controlled_tool_changer.urdf.xacro"
             if use_tool_changer

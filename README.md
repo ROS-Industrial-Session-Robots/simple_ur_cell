@@ -13,6 +13,7 @@ A modular ROS 2 Jazzy workcell model and **Gazebo Harmonic** (`gz-sim` 8) simula
 | --- | --- |
 | `simple_ur_cell_description` | Xacro robot/cell description, Schunk EGU 50 block fingers macro, multi-camera macros, meshes, and RViz view launch file. |
 | `simple_ur_cell_moveit_config` | MoveIt 2 SRDF, kinematics, joint limits, and controller configuration for the UR5e + `egu50` + 3-camera cell. |
+| `simple_ur_cell_bringup` | Real UR robot or ros2_control mock hardware: UR driver, `robot_state_publisher` and controllers (`start_cell.launch.py`). No Gazebo dependency. |
 | `simple_ur_cell_gazebo` | Gazebo Harmonic world, `gz_ros2_control` URDF wrapper, `ros_gz_bridge` multi-camera/grasp configs, 3D fruit SDF models, gripper action controller, and smoke/pick-and-place test scripts. |
 
 ---
@@ -27,10 +28,10 @@ From the workspace root (e.g., `/home/adm-esa/ros_i_ws`):
 # Install required ROS 2 Jazzy + Gazebo Harmonic apt packages & import VCS repos
 ./src/simple_ur_cell/scripts/install_host_deps.sh
 
-# Build the cell description, MoveIt config, and Gazebo simulation packages
+# Build the cell description, bringup, MoveIt config, and Gazebo simulation packages
 source /opt/ros/jazzy/setup.bash
 colcon build --symlink-install \
-  --packages-up-to simple_ur_cell_gazebo simple_ur_cell_moveit_config
+  --packages-up-to simple_ur_cell_bringup simple_ur_cell_gazebo simple_ur_cell_moveit_config
 
 source install/setup.bash
 ```
@@ -103,6 +104,16 @@ ros2 launch simple_ur_cell_description view_cell.launch.py
 ros2 launch simple_ur_cell_moveit_config demo.launch.py
 ```
 
+### 6. Real Robot or ros2_control Mock Hardware
+
+```bash
+# Mock hardware (no robot needed)
+ros2 launch simple_ur_cell_bringup start_cell.launch.py use_mock_hardware:=true use_tool_changer:=true
+
+# Real robot (External Control URCap running on the pendant, or headless_mode:=true)
+ros2 launch simple_ur_cell_bringup start_cell.launch.py robot_ip:=<robot ip> use_tool_changer:=true
+```
+
 ---
 
 ## Option B: Docker Compose Execution
@@ -114,7 +125,14 @@ cd src/simple_ur_cell/docker
 docker compose up --build
 ```
 
-The container uses `network_mode: host` and `ipc: host` so external ROS 2 Jazzy / RosTooling planning and perception containers on the same host share DDS topics and services seamlessly.
+Headless real robot or mock hardware (do not run them together, nor with the simulation):
+
+```bash
+docker compose up -d simple_ur_cell_mock
+ROBOT_IP=<robot ip> docker compose up -d simple_ur_cell_real   # HEADLESS_MODE=true to skip the URCap
+```
+
+The containers use `network_mode: host` and `ipc: host` so external ROS 2 Jazzy / RosTooling planning and perception containers on the same host share DDS topics and services seamlessly.
 
 ---
 

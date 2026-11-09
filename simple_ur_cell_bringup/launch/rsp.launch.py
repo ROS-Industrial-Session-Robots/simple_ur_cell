@@ -29,7 +29,7 @@ def generate_launch_description() -> LaunchDescription:
             " ",
             PathJoinSubstitution(
                 [
-                    FindPackageShare("simple_ur_cell_gazebo"),
+                    FindPackageShare("simple_ur_cell_description"),
                     "urdf",
                     "simple_ur_cell_controlled.urdf.xacro",
                 ]

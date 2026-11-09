@@ -68,6 +68,6 @@ rosdep install \
 echo "[simple_ur_cell] Host dependencies installed successfully."
 echo "Next steps:"
 echo "  cd ${WS_DIR}"
-echo "  colcon build --symlink-install --packages-up-to simple_ur_cell_gazebo simple_ur_cell_moveit_config"
+echo "  colcon build --symlink-install --packages-up-to simple_ur_cell_bringup simple_ur_cell_gazebo simple_ur_cell_moveit_config"
 echo "  source install/setup.bash"
 echo "  ros2 launch simple_ur_cell_gazebo start_cell_gazebo.launch.py"

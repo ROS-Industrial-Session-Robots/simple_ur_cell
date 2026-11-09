@@ -37,20 +37,20 @@ def generate_launch_description() -> LaunchDescription:
             "launch_rviz": launch_rviz,
             "launch_dashboard_client": launch_dashboard_client,
             "description_launchfile": PathJoinSubstitution(
-                [FindPackageShare("simple_ur_cell_gazebo"), "launch", "rsp.launch.py"]
+                [FindPackageShare("simple_ur_cell_bringup"), "launch", "rsp.launch.py"]
             ),
             "controllers_file": PathJoinSubstitution(
                 [
-                    FindPackageShare("simple_ur_cell_gazebo"),
+                    FindPackageShare("simple_ur_cell_bringup"),
                     "config",
-                    "ros2_controllers_real.yaml",
+                    "ros2_controllers.yaml",
                 ]
             ),
             "rviz_config_file": PathJoinSubstitution(
                 [
-                    FindPackageShare("simple_ur_cell_gazebo"),
+                    FindPackageShare("simple_ur_cell_description"),
                     "rviz",
-                    "cell_gazebo.rviz",
+                    "simple_ur_cell.rviz",
                 ]
             ),
         }.items(),

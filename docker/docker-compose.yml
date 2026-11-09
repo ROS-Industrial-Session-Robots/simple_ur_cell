@@ -40,7 +40,7 @@ services:
       - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-0}
       - RMW_IMPLEMENTATION=${RMW_IMPLEMENTATION:-rmw_fastrtps_cpp}
     command: >
-      ros2 launch simple_ur_cell_gazebo start_cell_real_mock.launch.py
+      ros2 launch simple_ur_cell_bringup start_cell.launch.py
       use_mock_hardware:=true
       use_tool_changer:=true
       launch_rviz:=false
@@ -60,11 +60,17 @@ services:
     environment:
       - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-0}
       - RMW_IMPLEMENTATION=${RMW_IMPLEMENTATION:-rmw_fastrtps_cpp}
-    command: >
-      ros2 launch simple_ur_cell_gazebo start_cell_real_mock.launch.py
-      robot_ip:=${ROBOT_IP:?Set ROBOT_IP to the robot's IP}
-      use_mock_hardware:=false
-      use_tool_changer:=true
-      headless_mode:=${HEADLESS_MODE:-false}
-      launch_dashboard_client:=true
-      launch_rviz:=false
+      - ROBOT_IP=${ROBOT_IP:-}
+      - HEADLESS_MODE=${HEADLESS_MODE:-false}
+    # Checked in the container, so the other services start without ROBOT_IP
+    command:
+      - bash
+      - -c
+      - >-
+        ros2 launch simple_ur_cell_bringup start_cell.launch.py
+        robot_ip:="$${ROBOT_IP:?Set ROBOT_IP to the IP of the robot}"
+        use_mock_hardware:=false
+        use_tool_changer:=true
+        headless_mode:="$${HEADLESS_MODE}"
+        launch_dashboard_client:=true
+        launch_rviz:=false
