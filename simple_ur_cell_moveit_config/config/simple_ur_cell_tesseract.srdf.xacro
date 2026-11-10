@@ -2,7 +2,7 @@
 <robot name="simple_ur_cell" xmlns:xacro="http://ros.org/wiki/xacro">
   <!-- Must match the URDF: true when the EGU 50 sits on the automatic tool changer (real robot) -->
   <xacro:arg name="use_tool_changer" default="false"/>
-  <kinematics_plugin_config filename="package://revised_planning_server/config/tesseract_kinematics_plugins.yaml"/>
+  <kinematics_plugin_config filename="package://simple_ur_cell_moveit_config/config/tesseract_kinematics_plugins.yaml"/>
   <contact_managers_plugin_config filename="package://tesseract/support/urdf/contact_manager_plugins.yaml"/>
   <xacro:include filename="$(find simple_ur_cell_moveit_config)/config/simple_ur_cell.srdf"/>
 
