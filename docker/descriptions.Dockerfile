@@ -55,6 +55,9 @@ RUN index=share/ament_index/resource_index/packages \
          fi; \
        done
 
+# How to load the robot from this image (URDF, SRDF, xacro arguments)
+COPY docker/robot.env ${PREFIX}/robot.env
+
 FROM scratch
 ARG PREFIX=/opt/robot_descriptions
 COPY --from=build ${PREFIX} ${PREFIX}

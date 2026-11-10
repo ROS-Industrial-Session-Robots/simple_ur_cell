@@ -73,7 +73,7 @@ The containers use `network_mode: host` and `ipc: host` so external ROS 2 Jazzy 
 
 ### Descriptions image
 
-`simple_ur_cell_descriptions:jazzy` is a data-only image (`FROM scratch`) with the descriptions as one ament prefix in `/opt/robot_descriptions`: the cell packages, the MoveIt config (for the SRDF), the source description repos, and the apt description packages they declare (e.g. `ur_description`). Other containers mount it read-only instead of building the descriptions themselves, e.g. [`revised_planning_server`](https://github.com/ISW-IPA-Collaboration/revised_planning_server) (`ROBOT_DESCRIPTIONS_IMAGE` in its `docker/.env`):
+`simple_ur_cell_descriptions:jazzy` is a data-only image (`FROM scratch`) with the descriptions as one ament prefix in `/opt/robot_descriptions`: the cell packages, the MoveIt config (for the SRDF), the source description repos, and the apt description packages they declare (e.g. `ur_description`). Other containers mount it read-only instead of building the descriptions themselves, e.g. [`revised_planning_server`](https://github.com/ISW-IPA-Collaboration/revised_planning_server) (`ROBOT_DESCRIPTIONS_IMAGE` in its `docker/.env`). [`docker/robot.env`](docker/robot.env), installed as `/opt/robot_descriptions/robot.env`, tells those containers how to load the robot: URDF, Tesseract SRDF (`simple_ur_cell_moveit_config/config/simple_ur_cell_tesseract.srdf.xacro`, with the UR kinematics in `tesseract_kinematics_plugins.yaml`) and `use_tool_changer:=true`. To build it:
 
 ```bash
 docker compose --profile descriptions build simple_ur_cell_descriptions
