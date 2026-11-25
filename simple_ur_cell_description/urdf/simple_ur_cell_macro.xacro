@@ -10,8 +10,6 @@
   <xacro:include filename="$(find simple_ur_cell_description)/urdf/realsense_flange_adaptor_v2.xacro"/>
   <xacro:include filename="$(find simple_ur_cell_description)/urdf/realsense_camera.xacro"/>
   <xacro:include filename="$(find simple_ur_cell_description)/urdf/cell_camera_supports.xacro"/>
-  <xacro:include filename="$(find automatic_tool_changer_description)/urdf/tool_changer_robot_side.xacro"/>
-  <xacro:include filename="$(find automatic_tool_changer_description)/urdf/tool_changer_gripper_side.xacro"/>
 
   <xacro:macro name="simple_ur_cell" params="
     parent
@@ -162,8 +160,12 @@
 
     <!-- EGU 50 on the automatic tool changer, as on the real robot. Same mounting chain as
          embodied_ai_cell (flange, robot side, gripper side, EGU 50). The EGU 50 base sits
-         89 mm from the flange, turned -135 deg about the tool axis. -->
+         89 mm from the flange, turned -135 deg about the tool axis.
+         Needs automatic_tool_changer_description (not public) in the workspace: it is only
+         included here, so the cell builds and runs without it when use_tool_changer is false. -->
     <xacro:if value="${gripper_type == 'egu50' and use_tool_changer}">
+      <xacro:include filename="$(find automatic_tool_changer_description)/urdf/tool_changer_robot_side.xacro"/>
+      <xacro:include filename="$(find automatic_tool_changer_description)/urdf/tool_changer_gripper_side.xacro"/>
       <link name="${tf_prefix}gripper_mount_iso"/>
       <joint name="${tf_prefix}gripper_mount_iso_joint" type="fixed">
         <parent link="${tf_prefix}gripper_mount"/>
