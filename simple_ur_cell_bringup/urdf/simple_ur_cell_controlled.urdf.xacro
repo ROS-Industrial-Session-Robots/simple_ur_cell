@@ -27,4 +27,22 @@
     mock_sensor_commands="$(arg mock_sensor_commands)"
     headless_mode="$(arg headless_mode)"
   />
+
+  <!-- Mock hardware only: the EGU 50 jaw joint in ros2_control, so that joint_state_broadcaster
+       publishes it (the jaws need it for their TF) and egu50_gripper_controller can move it.
+       The real EGU 50 is not driven through ros2_control. The second jaw follows via <mimic>. -->
+  <xacro:if value="${'$(arg use_mock_hardware)' == 'true' and '$(arg gripper_type)' == 'egu50'}">
+    <ros2_control name="egu50_mock" type="system">
+      <hardware>
+        <plugin>mock_components/GenericSystem</plugin>
+      </hardware>
+      <joint name="$(arg tf_prefix)egu50_joint">
+        <command_interface name="position"/>
+        <state_interface name="position">
+          <param name="initial_value">0.0</param>
+        </state_interface>
+        <state_interface name="velocity"/>
+      </joint>
+    </ros2_control>
+  </xacro:if>
 </robot>

@@ -73,6 +73,10 @@ controller_manager:
     twist_controller:
       type: ur_controllers/TwistController
 
+    # Mock hardware only (use_mock_hardware:=true, gripper_type:=egu50), spawned by start_cell.launch.py
+    egu50_gripper_controller:
+      type: position_controllers/GripperActionController
+
     enforce_command_limits: false
 
 speed_scaling_state_broadcaster:
@@ -332,3 +336,8 @@ gravity_update_controller:
 twist_controller:
   ros__parameters:
     tf_prefix: ""
+
+# Same name and action (egu50_gripper_controller/gripper_cmd) as in the MoveIt config
+egu50_gripper_controller:
+  ros__parameters:
+    joint: egu50_joint
