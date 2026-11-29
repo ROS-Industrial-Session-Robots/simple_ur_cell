@@ -23,7 +23,6 @@ def generate_launch_description():
     tf_prefix = LaunchConfiguration("tf_prefix")
     gripper_type = LaunchConfiguration("gripper_type")
     gripper_rotation = LaunchConfiguration("gripper_rotation")
-    use_tool_changer = LaunchConfiguration("use_tool_changer")
     enable_cameras = LaunchConfiguration("enable_cameras")
 
     package_share = FindPackageShare("simple_ur_cell_description")
@@ -47,8 +46,6 @@ def generate_launch_description():
                 gripper_type,
                 " gripper_rotation:=",
                 gripper_rotation,
-                " use_tool_changer:=",
-                use_tool_changer,
                 " enable_cameras:=",
                 enable_cameras,
             ]
@@ -83,12 +80,6 @@ def generate_launch_description():
             "gripper_rotation",
             default_value="0.0",
             description="Gripper rotation around the flange X (tool) axis in radians.",
-        ),
-        DeclareLaunchArgument(
-            "use_tool_changer",
-            default_value="false",
-            choices=["true", "false"],
-            description="Mount the EGU 50 on the automatic tool changer, as on the real robot.",
         ),
         DeclareLaunchArgument(
             "enable_cameras",

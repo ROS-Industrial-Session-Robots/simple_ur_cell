@@ -66,12 +66,6 @@ def generate_launch_description() -> LaunchDescription:
             DeclareLaunchArgument("headless_mode", default_value="false"),
             DeclareLaunchArgument("launch_rviz", default_value="true"),
             DeclareLaunchArgument("launch_dashboard_client", default_value="false"),
-            # Read by rsp.launch.py (ur_control.launch.py passes the launch configurations through)
-            DeclareLaunchArgument(
-                "use_tool_changer",
-                default_value="false",
-                description="EGU 50 mounted on the automatic tool changer (true on the real robot)",
-            ),
             ur_control_launch,
         ]
     )

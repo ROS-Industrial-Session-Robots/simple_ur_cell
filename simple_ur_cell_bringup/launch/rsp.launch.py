@@ -21,7 +21,6 @@ def generate_launch_description() -> LaunchDescription:
     headless_mode = LaunchConfiguration("headless_mode")
     kinematics_parameters_file = LaunchConfiguration("kinematics_parameters_file")
     gripper_type = LaunchConfiguration("gripper_type")
-    use_tool_changer = LaunchConfiguration("use_tool_changer")
 
     robot_description_content = Command(
         [
@@ -50,8 +49,6 @@ def generate_launch_description() -> LaunchDescription:
             headless_mode,
             " gripper_type:=",
             gripper_type,
-            " use_tool_changer:=",
-            use_tool_changer,
         ]
     )
 
@@ -74,11 +71,6 @@ def generate_launch_description() -> LaunchDescription:
         DeclareLaunchArgument("mock_sensor_commands", default_value="false"),
         DeclareLaunchArgument("headless_mode", default_value="false"),
         DeclareLaunchArgument("gripper_type", default_value="egu50"),
-        DeclareLaunchArgument(
-            "use_tool_changer",
-            default_value="false",
-            description="EGU 50 mounted on the automatic tool changer (real robot)",
-        ),
     ]
 
     return LaunchDescription(

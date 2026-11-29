@@ -6,7 +6,7 @@ A minimal ROS 2 description of the embodied AI workcell containing:
 - a Universal Robots arm (UR5e by default); and
 - a Schunk EGP64 gripper mounted directly on the robot flange.
 
-The package intentionally excludes the cameras, tool changer, tool rack,
+The package intentionally excludes the cameras, tool rack,
 additional end effectors, MoveIt configuration, controllers, and simulation
 configuration from the full `embodied_ai_cell`.
 

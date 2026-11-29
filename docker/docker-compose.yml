@@ -1,12 +1,8 @@
-# Tool changer (lab only, not public): set TOOL_CHANGER_REPO and USE_TOOL_CHANGER=true in
-# docker/.env (see .env.example). Without them, the EGU 50 sits on the flange adaptor.
 x-build: &build
   context: ..
   dockerfile: docker/Dockerfile
   ssh:
     - default
-  args:
-    TOOL_CHANGER_REPO: ${TOOL_CHANGER_REPO:-}
 
 services:
   # Data-only image with the descriptions, mounted read-only by other containers
@@ -35,7 +31,6 @@ services:
     command: >
       ros2 launch simple_ur_cell_bringup start_cell.launch.py
       use_mock_hardware:=true
-      use_tool_changer:=${USE_TOOL_CHANGER:-false}
       launch_rviz:=false
 
   # UR driver against the real robot: ROBOT_IP=<ip> docker compose up simple_ur_cell_real
@@ -55,7 +50,6 @@ services:
       - RMW_IMPLEMENTATION=${RMW_IMPLEMENTATION:-rmw_fastrtps_cpp}
       - ROBOT_IP=${ROBOT_IP:-}
       - HEADLESS_MODE=${HEADLESS_MODE:-false}
-      - USE_TOOL_CHANGER=${USE_TOOL_CHANGER:-false}
     # Checked in the container, so the other services start without ROBOT_IP
     command:
       - bash
@@ -64,7 +58,6 @@ services:
         ros2 launch simple_ur_cell_bringup start_cell.launch.py
         robot_ip:="$${ROBOT_IP:?Set ROBOT_IP to the IP of the robot}"
         use_mock_hardware:=false
-        use_tool_changer:="$${USE_TOOL_CHANGER}"
         headless_mode:="$${HEADLESS_MODE}"
         launch_dashboard_client:=true
         launch_rviz:=false

@@ -25,15 +25,6 @@ RUN --mount=type=ssh \
     && GIT_SSH_COMMAND="ssh -o StrictHostKeyChecking=accept-new" \
        vcs import /ros2_ws/src < /ros2_ws/src/simple_ur_cell/dependencies.repos
 
-# Optional, lab only: the automatic tool changer description (not public), e.g.
-# TOOL_CHANGER_REPO=git@github.com:<owner>/automatic_tool_changer_description.git in docker/.env
-ARG TOOL_CHANGER_REPO=""
-RUN --mount=type=ssh \
-    if [[ -n "${TOOL_CHANGER_REPO}" ]]; then \
-      GIT_SSH_COMMAND="ssh -o StrictHostKeyChecking=accept-new" \
-        git clone --depth 1 "${TOOL_CHANGER_REPO}" /ros2_ws/src/automatic_tool_changer_description; \
-    fi
-
 # System dependencies of the description (the MoveIt config is only needed for its SRDF, so its
 # dependencies are not installed). Only the package.xml is copied, so code changes keep this
 # layer cached.
@@ -50,7 +41,6 @@ ARG PREFIX=/opt/robot_descriptions
 RUN source /opt/ros/jazzy/setup.bash \
     && colcon build --merge-install --install-base "${PREFIX}" \
        --packages-up-to simple_ur_cell_description simple_ur_cell_moveit_config \
-         $(colcon list --names-only --packages-select automatic_tool_changer_description) \
        --cmake-args -DBUILD_TESTING=OFF
 
 # Add the apt-installed packages the descriptions declare (e.g. ur_description) to the same
@@ -67,10 +57,6 @@ RUN index=share/ament_index/resource_index/packages \
 
 # How to load the robot from this image (URDF, SRDF, xacro arguments)
 COPY docker/robot.env ${PREFIX}/robot.env
-# With the tool changer in the image, load it by default (URDF and SRDF)
-RUN if [[ -n "${TOOL_CHANGER_REPO}" ]]; then \
-      sed -i 's/use_tool_changer:=false/use_tool_changer:=true/' "${PREFIX}/robot.env"; \
-    fi
 
 FROM scratch
 ARG PREFIX=/opt/robot_descriptions

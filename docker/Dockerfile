@@ -24,15 +24,6 @@ RUN --mount=type=ssh \
     && GIT_SSH_COMMAND="ssh -o StrictHostKeyChecking=accept-new" \
        vcs import /ros2_ws/src < /ros2_ws/src/simple_ur_cell/dependencies.repos
 
-# Optional, lab only: the automatic tool changer description (not public), e.g.
-# TOOL_CHANGER_REPO=git@github.com:<owner>/automatic_tool_changer_description.git in docker/.env
-ARG TOOL_CHANGER_REPO=""
-RUN --mount=type=ssh \
-    if [[ -n "${TOOL_CHANGER_REPO}" ]]; then \
-      GIT_SSH_COMMAND="ssh -o StrictHostKeyChecking=accept-new" \
-        git clone --depth 1 "${TOOL_CHANGER_REPO}" /ros2_ws/src/automatic_tool_changer_description; \
-    fi
-
 # System dependencies of the packages built below. Only the package.xml files are copied, so code
 # changes keep this layer cached.
 COPY simple_ur_cell_bringup/package.xml /ros2_ws/src/simple_ur_cell/simple_ur_cell_bringup/
@@ -47,8 +38,7 @@ COPY . /ros2_ws/src/simple_ur_cell
 
 RUN source /opt/ros/jazzy/setup.bash && \
     colcon build --symlink-install \
-      --packages-up-to simple_ur_cell_bringup simple_ur_cell_moveit_config \
-        $(colcon list --names-only --packages-select automatic_tool_changer_description)
+      --packages-up-to simple_ur_cell_bringup simple_ur_cell_moveit_config
 
 COPY docker/entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh

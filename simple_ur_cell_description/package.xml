@@ -5,13 +5,11 @@
   <version>0.2.0</version>
   <description>Workcell description with a table, UR arm, white vacuum gripper (plus optional Schunk grippers), and RealSense D435i cameras.</description>
 
-  <maintainer email="exner@fzi.de">Felix Exner</maintainer>
+  <maintainer email="yasmine.makkaoui@ipa.fraunhofer.de">Yasmine Makkaoui</maintainer>
   <license file="LICENSE">BSD-3-Clause</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
 
-  <!-- use_tool_changer:=true also needs automatic_tool_changer_description (not public, not
-       declared here so that the cell builds without it) -->
   <exec_depend>example_table_description</exec_depend>
   <exec_depend>joint_state_publisher_gui</exec_depend>
   <exec_depend>launch</exec_depend>

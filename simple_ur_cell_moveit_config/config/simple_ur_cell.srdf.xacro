@@ -1,15 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- MoveIt SRDF with the optional tool changer: simple_ur_cell.srdf (Setup Assistant) plus the tool
-     changer collision pairs. Load it with the same use_tool_changer as the URDF, e.g.
+<!-- MoveIt SRDF: simple_ur_cell.srdf (Setup Assistant), loaded e.g. with
        MoveItConfigsBuilder("simple_ur_cell", package_name="simple_ur_cell_moveit_config")
-         .robot_description_semantic("config/simple_ur_cell.srdf.xacro", {"use_tool_changer": "true"})
-     (move_group_server and moveit_examples: MOVEIT_SEMANTIC_FILE and XACRO_ARGS of docker/robot.env). -->
+         .robot_description_semantic("config/simple_ur_cell.srdf.xacro")
+     (move_group_server and moveit_examples: MOVEIT_SEMANTIC_FILE of docker/robot.env). -->
 <robot name="simple_ur_cell" xmlns:xacro="http://ros.org/wiki/xacro">
-  <!-- Must match the URDF: true when the EGU 50 sits on the automatic tool changer (real robot) -->
-  <xacro:arg name="use_tool_changer" default="false"/>
   <xacro:include filename="$(find simple_ur_cell_moveit_config)/config/simple_ur_cell.srdf"/>
-  <xacro:include filename="$(find simple_ur_cell_moveit_config)/config/tool_changer_collisions.srdf.xacro"/>
-  <xacro:if value="$(arg use_tool_changer)">
-    <xacro:tool_changer_collisions/>
-  </xacro:if>
 </robot>

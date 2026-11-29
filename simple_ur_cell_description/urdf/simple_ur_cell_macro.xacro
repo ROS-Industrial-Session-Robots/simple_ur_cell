@@ -18,7 +18,6 @@
     tf_prefix
     gripper_type:='egu50'
     gripper_rotation:=0.0
-    use_tool_changer:=false
     enable_cameras:=true
     joint_limits_parameters_file
     kinematics_parameters_file
@@ -150,7 +149,7 @@
       </xacro:schunk-egp64-with-fingers>
     </xacro:if>
 
-    <xacro:if value="${gripper_type == 'egu50' and not use_tool_changer}">
+    <xacro:if value="${gripper_type == 'egu50'}">
       <xacro:schunk-egu50-block-fingers
         parent_link="${tf_prefix}gripper_mount"
         prefix="${tf_prefix}"
@@ -159,32 +158,5 @@
       </xacro:schunk-egu50-block-fingers>
     </xacro:if>
 
-    <!-- EGU 50 on the automatic tool changer, as on the real robot. Same mounting chain as
-         embodied_ai_cell (flange, robot side, gripper side, EGU 50). The EGU 50 base sits
-         89 mm from the flange, turned -135 deg about the tool axis.
-         Needs automatic_tool_changer_description (not public) in the workspace: it is only
-         included here, so the cell builds and runs without it when use_tool_changer is false. -->
-    <xacro:if value="${gripper_type == 'egu50' and use_tool_changer}">
-      <xacro:include filename="$(find automatic_tool_changer_description)/urdf/tool_changer_robot_side.xacro"/>
-      <xacro:include filename="$(find automatic_tool_changer_description)/urdf/tool_changer_gripper_side.xacro"/>
-      <link name="${tf_prefix}gripper_mount_iso"/>
-      <joint name="${tf_prefix}gripper_mount_iso_joint" type="fixed">
-        <parent link="${tf_prefix}gripper_mount"/>
-        <child link="${tf_prefix}gripper_mount_iso"/>
-        <origin xyz="0 0 0" rpy="${pi/2} 0 ${pi/2}"/>
-      </joint>
-      <xacro:tool-changer-robot-side parent_link="${tf_prefix}gripper_mount_iso" prefix="${tf_prefix}">
-        <origin xyz="0 0 0" rpy="${pi} 0 ${-3*pi/4}"/>
-      </xacro:tool-changer-robot-side>
-      <xacro:tool_changer_gripper_side
-        parent_link="${tf_prefix}tool_changer_robot_side_gripper_frame"
-        prefix="${tf_prefix}egu50_"/>
-      <xacro:schunk-egu50-block-fingers
-        parent_link="${tf_prefix}egu50_tool_changer_gripper_side_gripper_frame"
-        prefix="${tf_prefix}"
-        use_mimic="true">
-        <origin xyz="0 0 0" rpy="${pi} 0 0"/>
-      </xacro:schunk-egu50-block-fingers>
-    </xacro:if>
   </xacro:macro>
 </robot>

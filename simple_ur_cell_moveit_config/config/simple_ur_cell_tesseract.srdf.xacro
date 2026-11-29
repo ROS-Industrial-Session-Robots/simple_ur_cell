@@ -1,14 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <robot name="simple_ur_cell" xmlns:xacro="http://ros.org/wiki/xacro">
-  <!-- Must match the URDF: true when the EGU 50 sits on the automatic tool changer (real robot) -->
-  <xacro:arg name="use_tool_changer" default="false"/>
   <kinematics_plugin_config filename="package://simple_ur_cell_moveit_config/config/tesseract_kinematics_plugins.yaml"/>
   <contact_managers_plugin_config filename="package://tesseract/support/urdf/contact_manager_plugins.yaml"/>
   <xacro:include filename="$(find simple_ur_cell_moveit_config)/config/simple_ur_cell.srdf"/>
-
-  <!-- Tool changer links (pairs shared with the MoveIt SRDF simple_ur_cell.srdf.xacro) -->
-  <xacro:include filename="$(find simple_ur_cell_moveit_config)/config/tool_changer_collisions.srdf.xacro"/>
-  <xacro:if value="$(arg use_tool_changer)">
-    <xacro:tool_changer_collisions/>
-  </xacro:if>
 </robot>
