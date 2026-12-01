@@ -21,12 +21,47 @@ The Gazebo Harmonic simulation of this cell lives in [`simple_ur_cell_gz_sim`](h
 
 ### 1. Install dependencies & build
 
-From the workspace root (e.g., `/home/adm-esa/ros_i_ws`):
+From the workspace root (e.g., `ros_i_ws`):
 
-```bash
+#### 1.1 Standard procedure for ROS:
+
+1.1.1 rosdep for upstream dependencies
+
+Tool-Dependency:
+python3-rosdep (binary install: sudo apt install)
+
+From the ROS workspace:
+
+```sh
+sudo rosdep init
+```
+
+```sh
+rosdep install --from-paths src --ignore-src -ry
+```
+
+1.1.2 vcs import for non-standard packages
+
+
+Tool-Dependency:
+python3-vcstool (binary install: sudo apt install)
+
+Also from the ROS workspace:
+```sh
+vcs import src < src/simple_ur_cell/dependencies.repos
+```
+
+
+
+#### 1.2 Use the convenience script:
+```sh
 # Import VCS repos & install the system dependencies declared in the package.xml files (rosdep)
 ./src/simple_ur_cell/scripts/install_host_deps.sh
+```
 
+
+#### 1.3 Build and source
+```sh
 # Build the cell description, bringup, and MoveIt config packages
 source /opt/ros/jazzy/setup.bash
 colcon build --symlink-install \
@@ -64,9 +99,16 @@ Headless real robot or mock hardware (do not run them together, nor with the sim
 ```bash
 cd src/simple_ur_cell/docker
 docker compose build   # forwards the SSH agent for the git@ dependencies (ssh-add first)
+```
 
-docker compose up -d simple_ur_cell_mock
-ROBOT_IP=<robot ip> docker compose up -d simple_ur_cell_real   # HEADLESS_MODE=true to skip the URCap
+Run the mocked robot:
+```sh
+docker compose up simple_ur_cell_mock
+``` 
+
+Or run the real robot:
+```sh
+ROBOT_IP=<robot ip> docker compose up simple_ur_cell_real   # HEADLESS_MODE=true to skip the URCap
 ```
 
 The containers use `network_mode: host` and `ipc: host` so external ROS 2 Jazzy / RosTooling planning and perception containers on the same host share DDS topics and services seamlessly.
