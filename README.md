@@ -87,7 +87,7 @@ ros2 launch simple_ur_cell_moveit_config demo.launch.py
 ros2 launch simple_ur_cell_bringup start_cell.launch.py use_mock_hardware:=true
 
 # Real robot (External Control URCap running on the pendant, or headless_mode:=true)
-ros2 launch simple_ur_cell_bringup start_cell.launch.py robot_ip:=<robot ip>
+ros2 launch simple_ur_cell_bringup start_cell.launch.py robot_ip:=<robot ip> ur_type:=ur5
 ```
 
 ---
