@@ -28,6 +28,7 @@ services:
     environment:
       - ROS_DOMAIN_ID=${ROS_DOMAIN_ID:-0}
       - RMW_IMPLEMENTATION=${RMW_IMPLEMENTATION:-rmw_fastrtps_cpp}
+      - DISPLAY=${DISPLAY}
     command: >
       ros2 launch simple_ur_cell_bringup start_cell.launch.py
       use_mock_hardware:=true
@@ -50,6 +51,7 @@ services:
       - RMW_IMPLEMENTATION=${RMW_IMPLEMENTATION:-rmw_fastrtps_cpp}
       - ROBOT_IP=${ROBOT_IP:-}
       - HEADLESS_MODE=${HEADLESS_MODE:-false}
+      - DISPLAY=${DISPLAY}
     # Checked in the container, so the other services start without ROBOT_IP
     command:
       - bash
