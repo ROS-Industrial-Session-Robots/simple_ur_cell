@@ -6,7 +6,7 @@
   <description>Bringup of the Simple UR Cell on the real UR robot or ros2_control mock hardware (UR driver, robot_state_publisher and controllers).</description>
 
   <maintainer email="ipa@fhg.de">Fraunhofer IPA</maintainer>
-  <license>BSD-3-Clause</license>
+  <license>Apache-2.0</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
 

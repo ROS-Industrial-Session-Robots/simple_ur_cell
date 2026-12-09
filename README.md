@@ -125,4 +125,4 @@ docker compose --profile descriptions build simple_ur_cell_descriptions
 
 ## License
 
-BSD 3-Clause — see [`LICENSE`](simple_ur_cell_description/LICENSE).
+Apache-2.0 — see [`LICENSE`](LICENSE).
