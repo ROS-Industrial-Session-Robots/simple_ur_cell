@@ -8,7 +8,6 @@ ENV DEBIAN_FRONTEND=noninteractive
 # Build tools and the RMW choice only; package dependencies come from the package.xml files (rosdep below)
 RUN apt-get update && apt-get install -y --no-install-recommends \
     git \
-    openssh-client \
     python3-colcon-common-extensions \
     python3-vcstool \
     ros-jazzy-rmw-cyclonedds-cpp \
@@ -17,12 +16,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 WORKDIR /ros2_ws
 
 # Import the external description repos.
-# The dependencies use git@ URLs: forward the host SSH agent (compose: build.ssh).
 COPY dependencies.repos /ros2_ws/src/simple_ur_cell/dependencies.repos
-RUN --mount=type=ssh \
-    mkdir -p -m 700 /root/.ssh \
-    && GIT_SSH_COMMAND="ssh -o StrictHostKeyChecking=accept-new" \
-       vcs import /ros2_ws/src < /ros2_ws/src/simple_ur_cell/dependencies.repos
+RUN vcs import /ros2_ws/src < /ros2_ws/src/simple_ur_cell/dependencies.repos
 
 # System dependencies of the packages built below. Only the package.xml files are copied, so code
 # changes keep this layer cached.

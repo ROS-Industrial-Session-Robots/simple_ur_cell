@@ -1,8 +1,6 @@
 x-build: &build
   context: ..
   dockerfile: docker/Dockerfile
-  ssh:
-    - default
 
 services:
   # Data-only image with the descriptions, mounted read-only by other containers

@@ -10,7 +10,6 @@ ENV DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     git \
-    openssh-client \
     python3-colcon-common-extensions \
     python3-vcstool \
     && rm -rf /var/lib/apt/lists/*
@@ -18,12 +17,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 WORKDIR /ros2_ws
 
 # Import the external description repos.
-# The dependencies use git@ URLs: forward the host SSH agent (compose: build.ssh).
 COPY dependencies.repos /ros2_ws/src/simple_ur_cell/dependencies.repos
-RUN --mount=type=ssh \
-    mkdir -p -m 700 /root/.ssh \
-    && GIT_SSH_COMMAND="ssh -o StrictHostKeyChecking=accept-new" \
-       vcs import /ros2_ws/src < /ros2_ws/src/simple_ur_cell/dependencies.repos
+RUN vcs import /ros2_ws/src < /ros2_ws/src/simple_ur_cell/dependencies.repos
 
 # System dependencies of the description (the MoveIt config is only needed for its SRDF, so its
 # dependencies are not installed). Only the package.xml is copied, so code changes keep this
